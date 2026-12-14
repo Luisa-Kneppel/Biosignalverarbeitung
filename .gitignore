@@ -7,3 +7,56 @@ Laborbericht/*.synctex.gz
 Laborbericht/*.toc
 Laborbericht/*.bbl
 Laborbericht/*.blg
+
+# LaTeX-Hilfsdateien
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Python-Zwischendateien
+__pycache__/
+
+# Urheberrechtlich geschützte Unterlagen (nicht veröffentlichen)
+/Hiiloskorpi*.pdf
+/LabReport2/Lab2_Aufgabenstellung.pdf
+/LabReport2/Laborleitfaden.pdf
+
+# Klassendaten mit Namen (Datenschutz)
+/GoogleDrive_gesammelte_Daten.pdf
+
+# Weitere LaTeX-Ausgabedateien (werden beim Kompilieren neu erzeugt)
+*.synctex
+*.synctex(busy)
+*.dvi
+*.xdv
+*.ps
+*.idx
+*.ilg
+*.ind
+*.glo
+*.gls
+*.glg
+*.acn
+*.acr
+*.alg
+*.ist
+*.nav
+*.snm
+*.vrb
+*.auxlock
+*.bbl-SAVE-ERROR
+*.bcf-SAVE-ERROR
+*-eps-converted-to.pdf
+
+# Arbeits-PDF, ändert sich bei jedem Kompilieren (Abgabe: Bericht_2_Gruppe_B5.pdf)
+/LabReport2/laborbericht.pdf

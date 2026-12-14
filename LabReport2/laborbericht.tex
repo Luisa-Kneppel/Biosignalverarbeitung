@@ -1,0 +1,405 @@
+% LaTeX-Vorlage Version 3.0,  Juni 2010
+% erstellt von Dr. Andreas Drauschke und Dr. Susanne Teschl
+% Modifiziert von Dr. Andreas Mehrle (andreas.mehrle@mci.edu)
+
+\documentclass[a4paper,oneside,10pt]{article}%{scrreprt} 
+
+\usepackage{ifthen}
+\newboolean{english}
+%\setboolean{english}{true}		% auskommentieren fuer deutsche Version
+
+\input{definitions.tex}
+
+% Ergaenzungen fuer diesen Bericht
+\usepackage{url}
+\usetikzlibrary{positioning,arrows.meta}
+\sisetup{locale=DE}
+\DeclareSIUnit\bpm{bpm}
+\DeclareSIUnit\kcal{kcal}
+\graphicspath{{Abbildungen/}}
+
+\def\labtitle{Biosignalverarbeitung Labor}
+\def\labcode{MGST-B-3-BB-BS-ILV}
+\def\labname{Elektrokardiografie (EKG)}
+\def\labnum{2}
+
+\def\study{Bachelor Medizin-, Gesundheits- und Sporttechnologie}
+\def\term{3.}
+\def\lecturer{Gerda Strutzenberger, Aitor Morillo Rascon}
+\def\group{MGST 2025}
+\def\student{Johanna Helfer, Nele Janina Hinz, Luisa Kneppel (Gruppe B5)}
+
+\def\litname{literatur}
+
+\begin{document}
+
+% Kopf- und Fusszeilen initiieren
+\pagestyle{empty}	% keine Seitenzahlen auf Deckblatt und Verzeichnissen
+
+\input{deckblatt.tex}
+
+\tableofcontents%\thispagestyle{empty}
+\listoffigures
+\listoftables
+
+\newpage
+
+% Kopf- und Fusszeilen initiieren
+\pagestyle{fancy}
+\setcounter{page}{1}	% Hauptteil beginnt mit Seite 1
+
+\section{Einleitung}
+
+In diesem Labor wird ein einkanaliges EKG aufgezeichnet und mit Python ausgewertet. Aus den R-Zacken werden die Herzfrequenz (HF) und die Herzfrequenzvariabilität (HRV) bestimmt. Untersucht werden drei Situationen: Ruhe, Belastung auf dem Fahrradergometer und Erholung. Die HF wird in Schlägen pro Minute angegeben ($\SI{1}{\bpm} = \SI{1}{\per\minute}$).
+
+\section{Messsystem und Datenaufnahme}
+
+\subsection{Aufbau des Messsystems (Aufgabe 1)}
+
+Abbildung~\ref{fig:system} zeigt das Messsystem, Tabelle~\ref{tab:material} die verwendeten Materialien. Der Aufbau folgt der Laboranleitung~\cite{aufgabe2}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  >=Stealth, font=\footnotesize,
+  box/.style={draw, thick, minimum width=1.9cm, minimum height=1.2cm, align=center},
+  lbl/.style={font=\scriptsize, align=center}
+]
+  \node[box] (el) {Elektroden\\(3 Stück)};
+  \node[box, right=1.0cm of el] (se) {EMG/EKG-\\Sensor};
+  \node[box, right=2.2cm of se] (mc) {Mikrocontroller\\mit 10-Bit-ADC};
+  \node[box, right=2.0cm of mc] (pc) {Laptop\\(Python)};
+  \draw[->, thick] (el) -- node[above, lbl]{(1)\\analog} (se);
+  \draw[->, thick] ([yshift=3mm]se.east) -- node[above, lbl]{(2) Signal, A0} ([yshift=3mm]mc.west);
+  \draw[<-, thick, dashed] ([yshift=-3mm]se.east) -- node[below, lbl]{(3) 3,3\,V, GND} ([yshift=-3mm]mc.west);
+  \draw[->, thick] ([yshift=3mm]mc.east) -- node[above, lbl]{(4) UART/USB\\1\,Mbit/s} ([yshift=3mm]pc.west);
+  \draw[<-, thick, dashed] ([yshift=-3mm]mc.east) -- node[below, lbl]{(5) 5\,V, GND} ([yshift=-3mm]pc.west);
+\end{tikzpicture}
+\caption[Blockschaltbild des EKG-Messsystems]{Blockschaltbild des EKG-Messsystems. Durchgezogene Pfeile sind Signalpfade, gestrichelte Pfeile die Spannungsversorgung.}
+\label{fig:system}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption[Verwendete Materialien]{Verwendete Materialien und Software.}
+\label{tab:material}
+\small
+\begin{tabular}{rll}
+\hline
+Anzahl & Material & Angabe \\
+\hline
+1 & Mikrocontroller-Board & Arduino Uno, 10-Bit-ADC \\
+1 & EMG/EKG-Sensor & Grove EMG Detector V1.1 \\
+3 & Elektroden & selbstklebend, mit Druckknopf \\
+3 & Jumper-Kabel, 1 USB-Kabel & -- \\
+1 & Laptop & Akkubetrieb, Python und Arduino IDE \\
+1 & Fahrradergometer & ca. \SIrange{110}{130}{\watt} \\
+\hline
+\end{tabular}
+\end{table}
+
+Die Komponenten haben folgende Aufgaben:
+\begin{itemize}
+\item Elektroden: Sie nehmen die Potentiale an der Haut ab. Elektrode 1 (weiß) klebt am Manubrium, Elektrode 2 (rot) am Punkt V6, die Referenzelektrode (schwarz) am siebten Halswirbel.
+\item EMG/EKG-Sensor: Er verstärkt die Spannungsdifferenz der beiden Messelektroden. Das Ausgangssignal liegt in Ruhe bei etwa \SI{1,5}{\volt}~\cite{grove}.
+\item Mikrocontroller: Sein ADC wandelt die Sensorspannung in Werte von 0 bis 1023 um. Zu jedem Wert wird ein Zeitstempel gesendet.
+\item Laptop: Er versorgt das System über USB mit Spannung, empfängt die Daten und speichert sie als CSV-Datei.
+\end{itemize}
+
+Die Verbindungen in Abbildung~\ref{fig:system} sind:
+\begin{itemize}
+\item (1) Elektrodenkabel: drei analoge Leitungen mit den Potentialen der Elektroden.
+\item (2) Signalleitung (gelb): verstärktes, analoges EKG vom Ausgang des Sensors zum Eingang A0. Hier wird kein digitaler Bus verwendet.
+\item (3) Versorgung (rot, schwarz): \SI{3,3}{\volt} und GND vom Mikrocontroller zum Sensor.
+\item (4) Serielle Schnittstelle (UART) mit \SI{1}{\mega\bit\per\second}, über USB an den Laptop weitergegeben.
+\item (5) Versorgung des Mikrocontrollers über dasselbe USB-Kabel.
+\end{itemize}
+
+\subsection{Code zur Datenaufnahme (Aufgabe 4)}
+
+Der Arduino-Code \texttt{Lab2Code1} liest in einer Endlosschleife mit \texttt{analogRead(A0)} den ADC-Wert und mit \texttt{micros()} die Zeit. Beides wird als Paket aus 8~Byte gesendet: 1~Byte Startzeichen (\texttt{0xAA}), 4~Byte Zeitstempel, 2~Byte Messwert und 1~Byte Prüfsumme. Die binäre Übertragung ist kürzer als eine Ausgabe als Text und erlaubt dadurch eine höhere Abtastrate.
+
+Das Python-Skript \texttt{serialRead} öffnet die serielle Schnittstelle und sucht im Datenstrom nach dem Startzeichen. Nur Pakete mit richtiger Prüfsumme werden übernommen und in eine CSV-Datei geschrieben. Nach der eingestellten Dauer endet die Aufnahme.
+
+Der Code gibt keine feste Abtastrate vor, die Schleife läuft so schnell wie möglich. Die Abtastrate $f_\mathrm{s}$ wurde deshalb aus den Zeitstempeln berechnet:
+\begin{equation}
+f_\mathrm{s} = \frac{N-1}{t_N - t_1} = \frac{3\,089\,088 - 1}{\SI{598,80}{\second}} \approx \SI{5159}{\hertz}
+\label{eq:fs}
+\end{equation}
+Dabei ist $N$ die Anzahl der Messwerte und $t_N - t_1$ die Dauer der Ruhemessung in~\si{\second}. Der Abstand zweier Messwerte liegt in allen Messungen zwischen \SI{192}{\micro\second} und \SI{204}{\micro\second}, es fehlen keine Daten. Die geforderten \SI{1000}{\hertz} werden damit deutlich übertroffen. Die Baudrate beträgt 1\,000\,000 statt der in der Anleitung genannten 500\,000.
+
+\subsection{Einfluss des Stromnetzes (Aufgabe 2)}
+
+Alle Messungen wurden mit einem Laptop im Akkubetrieb aufgenommen. Das Signal zeigt dabei ein klares EKG mit P-Welle, QRS-Komplex und T-Welle. Im Spektrum der Ruhemessung ist bei \SI{50}{\hertz} keine Spitze zu erkennen, es gibt also praktisch kein Netzbrummen.
+
+Der Vergleich mit angeschlossenem Ladegerät und das Anfassen des Gehäuses wurden nicht durchgeführt. Das Folgende ist daher eine Erwartung und keine Beobachtung: Mit Ladegerät ist der Laptop und damit die Masse der Messschaltung kapazitiv mit dem Stromnetz gekoppelt. Dem EKG sollte sich eine Schwingung mit \SI{50}{\hertz} überlagern. Netzstörungen sind ein bekanntes Problem bei EKG-Messungen~\cite{huhta}. Greift die Versuchsperson zusätzlich mit beiden Händen an das Gehäuse, wird ihr Körper direkt in diesen Störstromkreis einbezogen. Das Brummen sollte sich dann deutlich verändern, vermutlich zunehmen, und kleine Anteile wie die P-Welle überdecken. Zusätzlich sind Artefakte durch die angespannten Armmuskeln zu erwarten.
+
+\subsection{Versuchsablauf}
+
+Alle Messungen stammen von derselben Versuchsperson (weiblich, 20~Jahre, \SI{62}{\kilogram}, \SI{1,70}{\metre}):
+\begin{itemize}
+\item Ruhe: \SI{10}{\minute} im Liegen.
+\item Ergometer: \SI{2}{\minute} ruhiges Sitzen, danach \SI{3}{\minute} Treten bei etwa \SIrange{110}{130}{\watt}.
+\item Erholung: \SI{5}{\minute} im Liegen.
+\end{itemize}
+Zwischen Ergometer und Erholung wurde der Mikrocontroller umgesteckt. Die Dauer dieser kurzen Pause wurde nicht erfasst.
+
+\section{Ruhe-EKG}
+
+\subsection{Filterung der Rohdaten}
+
+Zur Glättung wurde ein Butterworth-Tiefpass 4.~Ordnung aus SciPy~\cite{scipy} vorwärts und rückwärts angewendet, wodurch keine zeitliche Verschiebung entsteht. Die Grenzfrequenz $f_\mathrm{g}$ wird als Anteil $W_\mathrm{n}$ der Nyquist-Frequenz $f_\mathrm{s}/2$ angegeben:
+\begin{equation}
+W_\mathrm{n} = \frac{f_\mathrm{g}}{f_\mathrm{s}/2} = \frac{\SI{40}{\hertz}}{\SI{5159}{\hertz}/2} = \num{0,0155}
+\label{eq:wn}
+\end{equation}
+Die Werte $W_\mathrm{n} = \numrange{0,08}{0,1}$ aus der Anleitung gelten für \SI{1000}{\hertz} und sind hier nicht übertragbar. Abbildung~\ref{fig:filter} vergleicht drei Grenzfrequenzen. Bei \SI{10}{\hertz} bleiben nur \SI{74}{\percent} der Höhe der R-Zacke erhalten, bei \SI{20}{\hertz} \SI{93}{\percent} und bei \SI{40}{\hertz} \SI{99}{\percent}. Gewählt wurden \SI{40}{\hertz}: Die Form des EKG bleibt erhalten, während Anteile ab \SI{50}{\hertz} gedämpft werden.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{filterwahl}
+\caption[Originalsignal und gefiltertes Signal]{Originalsignal und gefilterte Signale eines Herzschlags in Ruhe für drei Grenzfrequenzen.}
+\label{fig:filter}
+\end{figure}
+
+\subsection{P-Welle, QRS-Komplex und T-Welle (Aufgabe 3)}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{ekg_wellen}
+\caption[Ruhe-EKG mit P-Welle, QRS-Komplex und T-Welle]{Gefiltertes Ruhe-EKG der Versuchsperson über \SI{5}{\second}. Bei einem Herzschlag sind P-Welle (gepunktet), QRS-Komplex und T-Welle (schraffiert) markiert.}
+\label{fig:wellen}
+\end{figure}
+
+Abbildung~\ref{fig:wellen} zeigt \SI{5}{\second} des gefilterten Ruhe-EKG. Da nur eine Person gemessen wurde, enthält die Darstellung eine Kurve. Die P-Welle entsteht durch die Depolarisation der Vorhöfe. Der QRS-Komplex entsteht durch die Depolarisation der Herzkammern. Er ist am höchsten, weil die Kammern mehr Muskelmasse haben. Die Repolarisation der Vorhöfe fällt in diese Zeit und ist deshalb nicht sichtbar. Die T-Welle entsteht durch die Repolarisation der Kammern~\cite{openstax}.
+
+Alle drei Wellen sind positiv und wiederholen sich gleichmäßig. Auf die R-Zacke folgt eine breite Senke. Ob sie vom Herzsignal oder vom Filter im Sensor stammt, lässt sich nicht entscheiden. Da die Verstärkung des Sensors nicht bekannt ist, werden ADC-Werte statt Spannungen angegeben. Ein Vergleich mehrerer Ableitungen ist mit einem Kanal nicht möglich.
+
+\subsection{Erkennung der R-Zacken (Aufgabe 5)}
+
+Die R-Zacken wurden mit der bereitgestellten Bibliothek \texttt{Lab2Functions} in drei Schritten gesucht: Hochpunkte der Ableitung finden, zu niedrige oder zu dichte Hochpunkte entfernen und danach das Maximum des EKG bestimmen. Für die Ruhe- und die Erholungsmessung wurden die Parameter der Anleitung verwendet (Höhe \num{0,4}, Distanz \num{0,5}). Auf dem Ergometer wurde die Distanz auf \num{0,7} erhöht, weil sonst durch die Bewegung mehr falsche Zacken erkannt werden. In Abbildung~\ref{fig:rzacken} sitzen alle Markierungen auf den R-Zacken. In der gesamten Ruhemessung wurden 777~R-Zacken gefunden.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{ekg_r_zacken}
+\caption[Ruhe-EKG mit erkannten R-Zacken]{Gefiltertes Ruhe-EKG über \SI{5}{\second} mit den automatisch erkannten R-Zacken.}
+\label{fig:rzacken}
+\end{figure}
+
+\subsection{Mittlere Herzfrequenz und HRV (Aufgabe 6)}
+
+Aus dem Abstand $RR_i$ zweier R-Zacken folgt die momentane Herzfrequenz $HF_i$. Beispiel mit dem ersten Abstand in Abbildung~\ref{fig:rzacken}:
+\begin{equation}
+HF_i = \frac{\SI{60}{\second\per\minute}}{RR_i} = \frac{\SI{60}{\second\per\minute}}{\SI{0,768}{\second}} = \SI{78,1}{\per\minute}
+\label{eq:hf}
+\end{equation}
+Die HRV ist hier die Standardabweichung aller ungefilterten RR-Abstände:
+\begin{equation}
+HRV = \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(RR_i - \overline{RR}\right)^2}
+\label{eq:hrv}
+\end{equation}
+mit $RR_i$ und dem Mittelwert $\overline{RR}$ in~\si{\milli\second} und der Anzahl $n$ der Abstände. Tabelle~\ref{tab:hf} enthält die Ergebnisse.
+
+\begin{table}[H]
+\centering
+\caption[Mittlere Herzfrequenz und HRV je Messphase]{Mittlere Herzfrequenz und HRV je Messphase, $n$ ist die Anzahl der RR-Abstände.}
+\label{tab:hf}
+\small
+\begin{tabular}{lrrr}
+\hline
+Phase & HF in bpm & HRV in ms & $n$ \\
+\hline
+Ruhe, liegend & 78,1 & 44,6 & 776 \\
+Ergometer, sitzend (0 bis \SI{120}{\second}) & 94,0 & 63,4 & 185 \\
+Ergometer, tretend (ab \SI{120}{\second}) & 164,2 & 32,5 & 484 \\
+Erholung, liegend & 98,2 & 32,3 & 485 \\
+\hline
+\end{tabular}
+\end{table}
+
+Für den Ruhezustand ist nur die erste Zeile aussagekräftig. In den anderen Phasen ändert sich die HF stark, und dieser Trend vergrößert die Standardabweichung. Beim Treten kommen einzelne falsch erkannte R-Zacken hinzu. In einer Übersicht über Kurzzeitmessungen beträgt die HRV gesunder Erwachsener im Mittel $(50 \pm 16)\,\si{\milli\second}$~\cite{shaffer}. Der eigene Wert von \SI{44,6}{\milli\second} passt dazu.
+
+\section{Vergleich mit der Klasse (Aufgabe 7)}
+
+Ausgewertet wurden die Daten von 40~Personen (18~weiblich, 22~männlich) aus der gemeinsamen Tabelle HeartRateData. Abbildung~\ref{fig:klasse} zeigt die Verteilungen, Tabelle~\ref{tab:klasse} die Kennwerte.
+
+\begin{figure}[H]
+\centering
+\subfigure[Mittlere Herzfrequenz]{\includegraphics[width=0.48\linewidth]{klasse_hf}}\hfill
+\subfigure[HRV]{\includegraphics[width=0.48\linewidth]{klasse_hrv}}
+\caption[Verteilung der Herzfrequenz und der HRV in der Klasse]{Verteilung der mittleren Herzfrequenz (a) und der HRV (b) in der Klasse, gestapelt nach Geschlecht ($n = 40$). Die gestrichelte Linie ist der Wert der Gruppe~B5.}
+\label{fig:klasse}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption[Herzfrequenz und HRV in der Klasse nach Geschlecht]{Mittelwert mit Standardabweichung (SD) und Median der Herzfrequenz und der HRV in der Klasse.}
+\label{tab:klasse}
+\small
+\begin{tabular}{lrrrrr}
+\hline
+ & & \multicolumn{2}{c}{HF in bpm} & \multicolumn{2}{c}{HRV in ms} \\
+Gruppe & Anzahl & Mittelwert $\pm$ SD & Median & Mittelwert $\pm$ SD & Median \\
+\hline
+weiblich & 18 & 65 $\pm$ 13 & 67 & 167 $\pm$ 179 & 103 \\
+männlich & 22 & 68 $\pm$ 13 & 66 & 96 $\pm$ 43 & 84 \\
+alle & 40 & 66 $\pm$ 13 & 66 & 128 $\pm$ 127 & 85 \\
+\hline
+\end{tabular}
+\end{table}
+
+Geschlechter (7a): Bei der HF ist kein deutlicher Unterschied zu erkennen, beide Verteilungen überlappen fast vollständig. In der Literatur haben Frauen im Mittel eine höhere HF und eine geringere HRV als Männer~\cite{koenig}. In der Klasse kann dieser Unterschied durch die kleine Stichprobe, den Trainingszustand und uneinheitliche Messbedingungen verdeckt werden. Die höhere mittlere HRV der Frauen entsteht vor allem durch einzelne sehr große Werte (349, 558 und \SI{656}{\milli\second}). Diese und der Wert \SI{0,79}{\milli\second} sind unplausibel und deuten auf falsch erkannte R-Zacken oder eine falsche Einheit hin.
+
+Eigene Daten (7b): Die eigene HF von \SI{78,1}{\bpm} liegt knapp eine Standardabweichung über dem Klassenmittel und ist höher als bei 31 der 39 anderen Personen. Die eigene HRV von \SI{44,6}{\milli\second} gehört zu den niedrigsten, nur drei Werte sind kleiner. Beides passt zusammen, weil die RR-Abstände bei höherer HF kürzer sind und meist weniger schwanken.
+
+Vergleich mit der Literatur (7c): Aus Kurzzeitmessungen an gesunden Erwachsenen ergibt sich ein mittlerer RR-Abstand von \SI{926}{\milli\second}~\cite{shaffer}, also etwa \SI{65}{\bpm}. Für Frauen ab 20~Jahren wird ein mittlerer Ruhepuls von \SI{74}{\bpm} angegeben~\cite{ostchega}. Das Klassenmittel von \SI{66}{\bpm} ist damit als Ruhewert plausibel. Einzelne Werte bis \SI{100}{\bpm} sprechen dagegen eher gegen vollständige Ruhe. Auch bei der eigenen Messung ist sie fraglich: Die HF stieg während der Messung von etwa \SI{75}{\bpm} in den ersten fünf Minuten auf bis zu \SI{82}{\bpm} in der achten und neunten Minute, obwohl sie im Liegen eher sinken sollte. Mögliche Gründe sind Unruhe oder die ungewohnte Laborsituation. Der Wert ist daher eher eine HF im Liegen unter Laborbedingungen als ein echter Ruhepuls.
+
+\section{Belastung und Erholung}
+
+\subsection{Herzfrequenz über die gesamte Zeit (Aufgabe 8)}
+
+Die HF wurde mit einem weiteren Butterworth-Tiefpass 4.~Ordnung ($W_\mathrm{n} = \num{0,1}$, bezogen auf einen Wert pro Herzschlag) geglättet. Abbildung~\ref{fig:gesamt} zeigt das gesamte Experiment.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{hf_gesamt}
+\caption[Herzfrequenz während Belastung und Erholung]{Herzfrequenz auf dem Ergometer (links) und in der Erholung (rechts). Zwischen beiden Messungen liegt eine kurze Pause unbekannter Dauer. Ein ungefilterter Ausreißer mit \SI{246}{\bpm} bei \SI{222}{\second} liegt außerhalb der Darstellung.}
+\label{fig:gesamt}
+\end{figure}
+
+Beim Treten steigt die HF erst schnell und dann langsamer bis auf etwa \SI{175}{\bpm}. Der kurze Einbruch bei etwa \SI{212}{\second} ist kein echter Abfall. Dort wurden durch Bewegungsartefakte einzelne R-Zacken falsch erkannt, und der Filter kann diese Ausreißer nur abschwächen.
+
+\subsection{Beginn der Belastung (Aufgabe 9)}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{hf_anstieg}
+\caption[Herzfrequenz in den ersten drei Minuten auf dem Ergometer]{Gefilterte Herzfrequenz in den ersten drei Minuten auf dem Ergometer. Die gestrichelte Linie markiert den geplanten Tretbeginn nach \SI{120}{\second}.}
+\label{fig:anstieg}
+\end{figure}
+
+Im Sitzen schwankt die HF zwischen etwa 80 und \SI{108}{\bpm} (Abbildung~\ref{fig:anstieg}). Danach steigt sie steil an: von \SI{121}{\bpm} bei \SI{120}{\second} auf \SI{138}{\bpm} bei \SI{130}{\second} und \SI{152}{\bpm} bei \SI{150}{\second}. Anschließend wird der Anstieg flacher. Nach \SI{41}{\second} sind \SI{63}{\percent} des gesamten Anstiegs erreicht.
+
+Start und Anstieg fallen nicht genau zusammen. Der steile Anstieg beginnt schon bei etwa \SI{113}{\second}, also rund \SI{7}{\second} vor dem geplanten Tretbeginn. Da auch die Bewegungsartefakte im EKG ab etwa \SI{116}{\second} zunehmen, begann das Treten vermutlich etwas früher als nach Protokoll. Auch die Erwartung der Belastung kann die HF vorab erhöhen. Trennen lassen sich beide Ursachen nicht, weil der Tretbeginn nicht aufgezeichnet wurde. Umgekehrt erreicht die HF ihren Endwert erst Minuten nach dem Start, obwohl die Leistung sofort anliegt.
+
+Das Herzzeitvolumen (Cardiac Output, $CO$) ist das Blutvolumen, das eine Herzkammer pro Minute pumpt~\cite{openstax}:
+\begin{equation}
+CO = SV \cdot HF
+\label{eq:co}
+\end{equation}
+Dabei ist $SV$ das Schlagvolumen in~\si{\litre} und $HF$ die Herzfrequenz in~\si{\per\minute}, $CO$ ergibt sich in~\si{\litre\per\minute}. Bei plötzlicher Muskelarbeit steigt $CO$ nicht sprunghaft, weil beide Faktoren erst angepasst werden müssen. Zuerst nimmt der Einfluss des Parasympathikus ab, was die HF rasch erhöht. Die Aktivierung des Sympathikus und Rückmeldungen aus dem Muskelstoffwechsel folgen mit steigender Belastung~\cite{michael}. Bis dahin deckt der Muskel seinen Energiebedarf teilweise anaerob.
+
+\subsection{Erholung nach der Belastung (Aufgabe 10)}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{hf_erholung}
+\caption[Herzfrequenz vor und nach dem Ende der Aktivität]{Gefilterte Herzfrequenz in der letzten Minute der Belastung (links) und in den ersten drei Minuten der Erholungsmessung (rechts). Zwischen beiden Teilen liegt eine Pause unbekannter Dauer.}
+\label{fig:erholung}
+\end{figure}
+
+Am Ende der Belastung beträgt die HF etwa \SI{175}{\bpm} (Abbildung~\ref{fig:erholung}). Zu Beginn der Erholungsmessung sind es nur noch \SI{112}{\bpm}. Der schnellste Teil der Erholung liegt also in der nicht aufgezeichneten Pause. Danach sinkt die HF langsamer auf \SI{101}{\bpm} nach \SI{60}{\second} und \SI{94}{\bpm} nach \SI{120}{\second}.
+
+Der Ruhewert im Liegen von \SI{78,1}{\bpm} wird innerhalb der \SI{5}{\minute} nicht erreicht. Der niedrigste Wert ist \SI{88}{\bpm} nach \SI{238}{\second}, danach steigt die HF wieder auf etwa \SI{100}{\bpm}. Nur der Mittelwert im Sitzen vor dem Treten (\SI{94,0}{\bpm}) wird nach etwa \SI{2}{\minute} erreicht. Die Erholung verläuft in zwei Phasen: Zuerst senkt der wieder aktive Parasympathikus die HF schnell. Danach sinkt sie langsam, weil Stoffwechselprodukte abgebaut werden und die Aktivität des Sympathikus und die Stresshormone im Blut erst allmählich zurückgehen~\cite{michael}.
+
+Bei trainierten Personen ist eine kürzere Erholungszeit zu erwarten. Bei gut trainierten Personen aus dem Skilanglauf sank die HF in den ersten \SI{30}{\second} nach der Belastung schneller als bei den Vergleichspersonen, was auf eine schnellere Reaktivierung des Parasympathikus zurückgeführt wird~\cite{imai}. Auch eine Übersichtsarbeit findet in den meisten Längsschnittstudien eine schnellere Erholung bei besserem Trainingszustand~\cite{daanen}. Zudem ist dieselbe Leistung für trainierte Personen eine geringere relative Belastung.
+
+\section{Energieverbrauch}
+
+\subsection{Verlauf des Energieverbrauchs (Aufgabe 11)}
+
+Der Energieverbrauch $EE$ wird mit Modell~3 von Hiilloskorpi et al.~\cite{hiilloskorpi} geschätzt. Es verwendet die Netto-Herzfrequenz $HF_\mathrm{net} = HF - HF_\mathrm{Ruhe}$ mit dem gemessenen Wert $HF_\mathrm{Ruhe} = \SI{78,1}{\bpm}$. Für Frauen gilt bei leichter Aktivität (Sitzen und Erholung)
+\begin{equation}
+EE = \num{0,842} + \num{0,0107}\,HF_\mathrm{net} + \num{0,00544}\,m + \num{0,00106}\,HF_\mathrm{net}\,m
+\label{eq:leicht}
+\end{equation}
+und bei hoher Aktivität (Treten)
+\begin{equation}
+EE = \num{0,113} + \num{0,0596}\,HF_\mathrm{net} + \num{0,02761}\,m + \num{0,00049}\,HF_\mathrm{net}\,m
+\label{eq:hoch}
+\end{equation}
+mit $EE$ in~\si{\kcal\per\minute}, $HF_\mathrm{net}$ in~bpm und der Körpermasse $m$ in~\si{\kilogram}. Beispiel für $HF = \SI{175}{\bpm}$, also $HF_\mathrm{net} = \SI{96,9}{\bpm}$, und $m = \SI{62}{\kilogram}$:
+\begin{equation}
+EE = (\num{0,113} + \num{5,775} + \num{1,712} + \num{2,944})\,\si{\kcal\per\minute} \approx \SI{10,5}{\kcal\per\minute}
+\label{eq:eebeispiel}
+\end{equation}
+Modell~3 wurde gewählt, weil sein Standardfehler mit \SI{1,08}{\kcal\per\minute} kleiner ist als bei Modell~1 mit der reinen HF (\SI{1,41}{\kcal\per\minute}). Modell~2 ist mit \SI{1,01}{\kcal\per\minute} noch etwas genauer, benötigt aber die maximale HF, die nicht gemessen wurde.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{energieverbrauch}
+\caption[Geschätzter Energieverbrauch über die Zeit]{Aus der Herzfrequenz geschätzter Energieverbrauch auf dem Ergometer (links) und in der Erholung (rechts).}
+\label{fig:energie}
+\end{figure}
+
+Abbildung~\ref{fig:energie} zeigt den Verlauf. Im Sitzen beträgt der Verbrauch im Mittel \SI{2,4}{\kcal\per\minute}, in den letzten \SI{30}{\second} des Tretens \SI{10,6}{\kcal\per\minute} und in der Erholung im Mittel \SI{2,7}{\kcal\per\minute}. Der Anstieg auf etwa das Vierfache und der anschließende Abfall entsprechen der Erwartung für eine fordernde Belastung.
+
+Im Detail hat die Schätzung Grenzen. Der kleine Sprung bei \SI{120}{\second} entsteht durch den Wechsel der Gleichung, der Einbruch bei \SI{212}{\second} durch falsch erkannte R-Zacken. Da die Schätzung der HF folgt, übernimmt sie auch deren Verzögerung und unterschätzt den Verbrauch zu Beginn des Tretens. Im Sitzen und in der Erholung wird er eher überschätzt, weil die HF dort auch ohne Muskelarbeit erhöht ist. Außerdem wurde das Modell beim Gehen auf dem Laufband entwickelt, nicht auf dem Fahrradergometer.
+
+\subsection{Gesamter Energieverbrauch (Aufgabe 12)}
+
+Der tägliche Energiebedarf $E_\mathrm{Tag}$ ist das Produkt aus Ruheenergieumsatz $REE$ und Aktivitätsfaktor $PAL$. Der $REE$ in~\si{\kcal} pro Tag wird für Frauen aus der Körpermasse $m$ in~\si{\kilogram}, der Körpergröße $h$ in~\si{\centi\metre} und dem Alter $a$ in Jahren geschätzt~\cite{mifflin}:
+\begin{equation}
+REE = 10\,m + \num{6,25}\,h - 5\,a - 161 = 10 \cdot 62 + \num{6,25} \cdot 170 - 5 \cdot 20 - 161 \approx 1422
+\label{eq:ree}
+\end{equation}
+Für $PAL$ wird \num{1,6} (mäßig aktiv~\cite{efsa}) angenommen. Damit ergibt sich
+\begin{equation}
+E_\mathrm{Tag} = REE \cdot PAL = \SI{1421,5}{\kcal} \cdot \num{1,6} \approx \SI{2274}{\kcal}
+\label{eq:bedarf}
+\end{equation}
+pro Tag. Tabelle~\ref{tab:referenz} fasst die Referenzwerte zusammen.
+
+\begin{table}[H]
+\centering
+\caption[Referenzwerte für die Umrechnung der Energie]{Referenzwerte für die Umrechnung der Energie (\SI{1}{\kcal} = \SI{4,184}{\kilo\joule}).}
+\label{tab:referenz}
+\small
+\begin{tabular}{lrl}
+\hline
+Referenz & Energie in kcal & Quelle \\
+\hline
+Ritter Sport Alpenmilch, Tafel mit \SI{100}{\gram} & 547 & \cite{ritter} \\
+Bier (Märzen), \SI{0,5}{\litre} mit \SI{43}{\kcal} pro \SI{100}{\milli\litre} & 215 & \cite{bier} \\
+Tagesbedarf der Versuchsperson & 2274 & Gleichung~\ref{eq:bedarf} \\
+\hline
+\end{tabular}
+\end{table}
+
+Die Gesamtenergie $E$ ist die Fläche unter den Kurven in Abbildung~\ref{fig:energie}, also das Integral von $EE$ über die Zeit:
+\begin{equation}
+E = \int EE \,\mathrm{d}t = \SI{32,7}{\kcal} + \SI{13,3}{\kcal} = \SI{46,0}{\kcal}
+\label{eq:gesamt}
+\end{equation}
+Davon entfallen \SI{32,7}{\kcal} auf die \SI{5}{\minute} auf dem Ergometer und \SI{13,3}{\kcal} auf die \SI{5}{\minute} Erholung. Die Pause dazwischen ist nicht enthalten. Beispiel für die Umrechnung: $\SI{46,0}{\kcal} / \SI{547}{\kcal} \approx \num{0,08}$~Tafeln. Tabelle~\ref{tab:energie} zeigt alle Ergebnisse.
+
+\begin{table}[H]
+\centering
+\caption[Gesamter Energieverbrauch in verschiedenen Einheiten]{Geschätzter Energieverbrauch für Belastung und Erholung (zusammen etwa \SI{10}{\minute}) in verschiedenen Einheiten.}
+\label{tab:energie}
+\small
+\begin{tabular}{lr}
+\hline
+Einheit & Wert \\
+\hline
+Joule & \SI{1,93e5}{\joule} \\
+Kalorien & \SI{46,0}{\kcal} \\
+Tafeln Ritter Sport (\SI{100}{\gram}) & \num{0,08} \\
+Bier (\SI{0,5}{\litre}) & \num{0,21} \\
+Anteil am Tagesbedarf & \SI{2,0}{\percent} \\
+\hline
+\end{tabular}
+\end{table}
+
+Das Experiment verbraucht also weniger als ein Zehntel einer Tafel Schokolade.
+
+\section{Fazit}
+
+Das Messsystem liefert in Ruhe ein sauberes EKG, aus dem sich alle R-Zacken zuverlässig bestimmen lassen. Die mittlere HF beträgt \SI{78,1}{\bpm}, die HRV \SI{44,6}{\milli\second}. Unter Belastung steigt die HF auf etwa \SI{175}{\bpm} und erreicht in der Erholung den Ruhewert nicht. Der geschätzte Energieverbrauch beträgt \SI{46}{\kcal}. Die wichtigsten Einschränkungen sind Bewegungsartefakte beim Treten, die Lücke zwischen Belastung und Erholung und der nicht aufgezeichnete Tretbeginn. Bei einer Wiederholung sollten Belastung und Erholung ohne Unterbrechung aufgenommen und der Tretbeginn im Datensatz markiert werden.
+
+\bibliographystyle{IEEEtran}	
+\bibliography{Literatur}
+
+KI (Claude, Anthropic) wurde zum Erstellen und Verbessern von Text und Code verwendet. Die Inhalte wurden von den Studierenden überprüft.
+
+\end{document}
