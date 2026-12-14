@@ -14,6 +14,7 @@
 \usepackage{url}
 \usetikzlibrary{positioning,arrows.meta}
 \sisetup{locale=DE}
+\setlength{\headheight}{15.6pt}
 \DeclareSIUnit\bpm{bpm}
 \DeclareSIUnit\kcal{kcal}
 \graphicspath{{Abbildungen/}}
@@ -29,7 +30,7 @@
 \def\group{MGST 2025}
 \def\student{Johanna Helfer, Nele Janina Hinz, Luisa Kneppel (Gruppe B5)}
 
-\def\litname{literatur}
+\def\litname{Literatur}
 
 \begin{document}
 
@@ -39,8 +40,6 @@
 \input{deckblatt.tex}
 
 \tableofcontents%\thispagestyle{empty}
-\listoffigures
-\listoftables
 
 \newpage
 
@@ -117,7 +116,7 @@ Die Verbindungen in Abbildung~\ref{fig:system} sind:
 
 \subsection{Code zur Datenaufnahme (Aufgabe 4)}
 
-Der Arduino-Code \texttt{Lab2Code1} liest in einer Endlosschleife mit \texttt{analogRead(A0)} den ADC-Wert und mit \texttt{micros()} die Zeit. Beides wird als Paket aus 8~Byte gesendet: 1~Byte Startzeichen (\texttt{0xAA}), 4~Byte Zeitstempel, 2~Byte Messwert und 1~Byte Prüfsumme. Die binäre Übertragung ist kürzer als eine Ausgabe als Text und erlaubt dadurch eine höhere Abtastrate.
+Der Arduino-Code \texttt{Lab2Code1} liest in einer Endlosschleife mit \texttt{analogRead(A0)} den ADC-Wert und mit \texttt{micros()} die Zeit. Beides wird als Paket aus 8~Byte gesendet. 1~Byte Startzeichen (\texttt{0xAA}), 4~Byte Zeitstempel, 2~Byte Messwert und 1~Byte Prüfsumme. Die binäre Übertragung ist kürzer als eine Ausgabe als Text und erlaubt dadurch eine höhere Abtastrate.
 
 Das Python-Skript \texttt{serialRead} öffnet die serielle Schnittstelle und sucht im Datenstrom nach dem Startzeichen. Nur Pakete mit richtiger Prüfsumme werden übernommen und in eine CSV-Datei geschrieben. Nach der eingestellten Dauer endet die Aufnahme.
 
@@ -153,7 +152,7 @@ Zur Glättung wurde ein Butterworth-Tiefpass 4.~Ordnung aus SciPy~\cite{scipy} v
 W_\mathrm{n} = \frac{f_\mathrm{g}}{f_\mathrm{s}/2} = \frac{\SI{40}{\hertz}}{\SI{5159}{\hertz}/2} = \num{0,0155}
 \label{eq:wn}
 \end{equation}
-Die Werte $W_\mathrm{n} = \numrange{0,08}{0,1}$ aus der Anleitung gelten für \SI{1000}{\hertz} und sind hier nicht übertragbar. Abbildung~\ref{fig:filter} vergleicht drei Grenzfrequenzen. Bei \SI{10}{\hertz} bleiben nur \SI{74}{\percent} der Höhe der R-Zacke erhalten, bei \SI{20}{\hertz} \SI{93}{\percent} und bei \SI{40}{\hertz} \SI{99}{\percent}. Gewählt wurden \SI{40}{\hertz}: Die Form des EKG bleibt erhalten, während Anteile ab \SI{50}{\hertz} gedämpft werden.
+Die Werte $W_\mathrm{n} = \numrange{0,08}{0,1}$ aus der Anleitung gelten für \SI{1000}{\hertz} und sind hier nicht übertragbar. Abbildung~\ref{fig:filter} vergleicht drei Grenzfrequenzen. Bei \SI{10}{\hertz} bleiben nur \SI{74}{\percent} der Höhe der R-Zacke erhalten, bei \SI{20}{\hertz} \SI{93}{\percent} und bei \SI{40}{\hertz} \SI{99}{\percent}. Gewählt wurden \SI{40}{\hertz}. Die Form des EKG bleibt erhalten, während Anteile ab \SI{50}{\hertz} gedämpft werden.
 
 \begin{figure}[H]
 \centering
@@ -177,7 +176,7 @@ Alle drei Wellen sind positiv und wiederholen sich gleichmäßig. Auf die R-Zack
 
 \subsection{Erkennung der R-Zacken (Aufgabe 5)}
 
-Die R-Zacken wurden mit der bereitgestellten Bibliothek \texttt{Lab2Functions} in drei Schritten gesucht: Hochpunkte der Ableitung finden, zu niedrige oder zu dichte Hochpunkte entfernen und danach das Maximum des EKG bestimmen. Für die Ruhe- und die Erholungsmessung wurden die Parameter der Anleitung verwendet (Höhe \num{0,4}, Distanz \num{0,5}). Auf dem Ergometer wurde die Distanz auf \num{0,7} erhöht, weil sonst durch die Bewegung mehr falsche Zacken erkannt werden. In Abbildung~\ref{fig:rzacken} sitzen alle Markierungen auf den R-Zacken. In der gesamten Ruhemessung wurden 777~R-Zacken gefunden.
+Die R-Zacken wurden mit der bereitgestellten Bibliothek \texttt{Lab2Functions} in drei Schritten gesucht. Hochpunkte der Ableitung finden, zu niedrige oder zu dichte Hochpunkte entfernen und danach das Maximum des EKG bestimmen. Für die Ruhe- und die Erholungsmessung wurden die Parameter der Anleitung verwendet (Höhe \num{0,4}, Distanz \num{0,5}). Auf dem Ergometer wurde die Distanz auf \num{0,7} erhöht, da sonst durch die Bewegung mehr falsche Zacken erkannt werden. In Abbildung~\ref{fig:rzacken} sitzen alle Markierungen auf den R-Zacken. In der gesamten Ruhemessung wurden 777~R-Zacken gefunden.
 
 \begin{figure}[H]
 \centering
@@ -252,7 +251,7 @@ Geschlechter (7a): Bei der HF ist kein deutlicher Unterschied zu erkennen, beide
 
 Eigene Daten (7b): Die eigene HF von \SI{78,1}{\bpm} liegt knapp eine Standardabweichung über dem Klassenmittel und ist höher als bei 31 der 39 anderen Personen. Die eigene HRV von \SI{44,6}{\milli\second} gehört zu den niedrigsten, nur drei Werte sind kleiner. Beides passt zusammen, weil die RR-Abstände bei höherer HF kürzer sind und meist weniger schwanken.
 
-Vergleich mit der Literatur (7c): Aus Kurzzeitmessungen an gesunden Erwachsenen ergibt sich ein mittlerer RR-Abstand von \SI{926}{\milli\second}~\cite{shaffer}, also etwa \SI{65}{\bpm}. Für Frauen ab 20~Jahren wird ein mittlerer Ruhepuls von \SI{74}{\bpm} angegeben~\cite{ostchega}. Das Klassenmittel von \SI{66}{\bpm} ist damit als Ruhewert plausibel. Einzelne Werte bis \SI{100}{\bpm} sprechen dagegen eher gegen vollständige Ruhe. Auch bei der eigenen Messung ist sie fraglich: Die HF stieg während der Messung von etwa \SI{75}{\bpm} in den ersten fünf Minuten auf bis zu \SI{82}{\bpm} in der achten und neunten Minute, obwohl sie im Liegen eher sinken sollte. Mögliche Gründe sind Unruhe oder die ungewohnte Laborsituation. Der Wert ist daher eher eine HF im Liegen unter Laborbedingungen als ein echter Ruhepuls.
+Vergleich mit der Literatur (7c): Aus Kurzzeitmessungen an gesunden Erwachsenen ergibt sich ein mittlerer RR-Abstand von \SI{926}{\milli\second}~\cite{shaffer}, also etwa \SI{65}{\bpm}. Für Frauen ab 20~Jahren wird ein mittlerer Ruhepuls von \SI{74}{\bpm} angegeben~\cite{ostchega}. Das Klassenmittel von \SI{66}{\bpm} ist damit als Ruhewert plausibel. Einzelne Werte bis \SI{100}{\bpm} sprechen dagegen eher gegen vollständige Ruhe. Auch bei der eigenen Messung ist sie fraglich. Die HF stieg während der Messung von etwa \SI{75}{\bpm} in den ersten fünf Minuten auf bis zu \SI{82}{\bpm} in der achten und neunten Minute, obwohl sie im Liegen eher sinken sollte. Mögliche Gründe sind Unruhe oder die ungewohnte Laborsituation. Der Wert ist daher eher eine HF im Liegen unter Laborbedingungen als ein echter Ruhepuls.
 
 \section{Belastung und Erholung}
 
@@ -278,7 +277,7 @@ Beim Treten steigt die HF erst schnell und dann langsamer bis auf etwa \SI{175}{
 \label{fig:anstieg}
 \end{figure}
 
-Im Sitzen schwankt die HF zwischen etwa 80 und \SI{108}{\bpm} (Abbildung~\ref{fig:anstieg}). Danach steigt sie steil an: von \SI{121}{\bpm} bei \SI{120}{\second} auf \SI{138}{\bpm} bei \SI{130}{\second} und \SI{152}{\bpm} bei \SI{150}{\second}. Anschließend wird der Anstieg flacher. Nach \SI{41}{\second} sind \SI{63}{\percent} des gesamten Anstiegs erreicht.
+Im Sitzen schwankt die HF zwischen etwa 80 und \SI{108}{\bpm} (Abbildung~\ref{fig:anstieg}). Danach steigt sie steil an, von \SI{121}{\bpm} bei \SI{120}{\second} auf \SI{138}{\bpm} bei \SI{130}{\second} und \SI{152}{\bpm} bei \SI{150}{\second}. Anschließend wird der Anstieg flacher. Nach \SI{41}{\second} sind \SI{63}{\percent} des gesamten Anstiegs erreicht.
 
 Start und Anstieg fallen nicht genau zusammen. Der steile Anstieg beginnt schon bei etwa \SI{113}{\second}, also rund \SI{7}{\second} vor dem geplanten Tretbeginn. Da auch die Bewegungsartefakte im EKG ab etwa \SI{116}{\second} zunehmen, begann das Treten vermutlich etwas früher als nach Protokoll. Auch die Erwartung der Belastung kann die HF vorab erhöhen. Trennen lassen sich beide Ursachen nicht, weil der Tretbeginn nicht aufgezeichnet wurde. Umgekehrt erreicht die HF ihren Endwert erst Minuten nach dem Start, obwohl die Leistung sofort anliegt.
 
@@ -300,7 +299,7 @@ Dabei ist $SV$ das Schlagvolumen in~\si{\litre} und $HF$ die Herzfrequenz in~\si
 
 Am Ende der Belastung beträgt die HF etwa \SI{175}{\bpm} (Abbildung~\ref{fig:erholung}). Zu Beginn der Erholungsmessung sind es nur noch \SI{112}{\bpm}. Der schnellste Teil der Erholung liegt also in der nicht aufgezeichneten Pause. Danach sinkt die HF langsamer auf \SI{101}{\bpm} nach \SI{60}{\second} und \SI{94}{\bpm} nach \SI{120}{\second}.
 
-Der Ruhewert im Liegen von \SI{78,1}{\bpm} wird innerhalb der \SI{5}{\minute} nicht erreicht. Der niedrigste Wert ist \SI{88}{\bpm} nach \SI{238}{\second}, danach steigt die HF wieder auf etwa \SI{100}{\bpm}. Nur der Mittelwert im Sitzen vor dem Treten (\SI{94,0}{\bpm}) wird nach etwa \SI{2}{\minute} erreicht. Die Erholung verläuft in zwei Phasen: Zuerst senkt der wieder aktive Parasympathikus die HF schnell. Danach sinkt sie langsam, weil Stoffwechselprodukte abgebaut werden und die Aktivität des Sympathikus und die Stresshormone im Blut erst allmählich zurückgehen~\cite{michael}.
+Der Ruhewert im Liegen von \SI{78,1}{\bpm} wird innerhalb der \SI{5}{\minute} nicht erreicht. Der niedrigste Wert ist \SI{88}{\bpm} nach \SI{238}{\second}, danach steigt die HF wieder auf etwa \SI{100}{\bpm}. Nur der Mittelwert im Sitzen vor dem Treten (\SI{94,0}{\bpm}) wird nach etwa \SI{2}{\minute} erreicht. Die Erholung verläuft in zwei Phasen. Zuerst senkt der wieder aktive Parasympathikus die HF schnell. Danach sinkt sie langsam, weil Stoffwechselprodukte abgebaut werden und die Aktivität des Sympathikus und die Stresshormone im Blut erst allmählich zurückgehen~\cite{michael}.
 
 Bei trainierten Personen ist eine kürzere Erholungszeit zu erwarten. Bei gut trainierten Personen aus dem Skilanglauf sank die HF in den ersten \SI{30}{\second} nach der Belastung schneller als bei den Vergleichspersonen, was auf eine schnellere Reaktivierung des Parasympathikus zurückgeführt wird~\cite{imai}. Auch eine Übersichtsarbeit findet in den meisten Längsschnittstudien eine schnellere Erholung bei besserem Trainingszustand~\cite{daanen}. Zudem ist dieselbe Leistung für trainierte Personen eine geringere relative Belastung.
 
@@ -397,6 +396,11 @@ Das Experiment verbraucht also weniger als ein Zehntel einer Tafel Schokolade.
 
 Das Messsystem liefert in Ruhe ein sauberes EKG, aus dem sich alle R-Zacken zuverlässig bestimmen lassen. Die mittlere HF beträgt \SI{78,1}{\bpm}, die HRV \SI{44,6}{\milli\second}. Unter Belastung steigt die HF auf etwa \SI{175}{\bpm} und erreicht in der Erholung den Ruhewert nicht. Der geschätzte Energieverbrauch beträgt \SI{46}{\kcal}. Die wichtigsten Einschränkungen sind Bewegungsartefakte beim Treten, die Lücke zwischen Belastung und Erholung und der nicht aufgezeichnete Tretbeginn. Bei einer Wiederholung sollten Belastung und Erholung ohne Unterbrechung aufgenommen und der Tretbeginn im Datensatz markiert werden.
 
+\newpage
+\listoffigures
+\listoftables
+
+\newpage
 \bibliographystyle{IEEEtran}	
 \bibliography{Literatur}
 
