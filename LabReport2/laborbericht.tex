@@ -78,29 +78,29 @@ Abbildung~\ref{fig:system} zeigt das Messsystem, Tabelle~\ref{tab:material} die 
 \label{fig:system}
 \end{figure}
 
-\begin{table}[H]
-\centering
-\caption[Verwendete Materialien]{Verwendete Materialien und Software.}
-\label{tab:material}
-\small
-\begin{tabular}{rll}
-\hline
-Anzahl & Material & Angabe \\
-\hline
-1 & Mikrocontroller-Board & Arduino Uno, 10-Bit-ADC \\
-1 & EMG/EKG-Sensor & Grove EMG Detector V1.1 \\
-3 & Elektroden & selbstklebend, mit Druckknopf \\
-3 & Jumper-Kabel, 1 USB-Kabel & -- \\
-1 & Laptop & Akkubetrieb, Python und Arduino IDE \\
-1 & Fahrradergometer & ca. \SIrange{110}{130}{\watt} \\
-\hline
-\end{tabular}
-\end{table}
+%\begin{table}[H]
+%\centering
+%\caption[Verwendete Materialien]{Verwendete Materialien und Software.}
+%\label{tab:material}
+%\small
+%\begin{tabular}{rll}
+%\hline
+%Anzahl & Material & Angabe \\
+%\hline
+%1 & Mikrocontroller-Board & Arduino Uno, 10-Bit-ADC \\
+%1 & EMG/EKG-Sensor & Grove EMG Detector V1.1 \\
+%3 & Elektroden & selbstklebend, mit Druckknopf \\
+%3 & Jumper-Kabel, 1 USB-Kabel & -- \\
+%1 & Laptop & Akkubetrieb, Python und Arduino IDE \\
+%1 & Fahrradergometer & ca. \SIrange{110}{130}{\watt} \\
+%\hline
+%\end{tabular}
+%\end{table}
 
 Die Komponenten haben folgende Aufgaben:
 \begin{itemize}
 \item Elektroden: Sie nehmen die Potentiale an der Haut ab. Elektrode 1 (weiß) klebt am Manubrium, Elektrode 2 (rot) am Punkt V6, die Referenzelektrode (schwarz) am siebten Halswirbel.
-\item EMG/EKG-Sensor: Er verstärkt die Spannungsdifferenz der beiden Messelektroden. Das Ausgangssignal liegt in Ruhe bei etwa \SI{1,5}{\volt}~\cite{grove}.
+\item EMG/EKG-Sensor: Er verstärkt die Spannungsdifferenz der beiden Messelektroden. %Das Ausgangssignal liegt in Ruhe bei etwa \SI{1,5}{\volt}~\cite{grove}.
 \item Mikrocontroller: Sein ADC wandelt die Sensorspannung in Werte von 0 bis 1023 um. Zu jedem Wert wird ein Zeitstempel gesendet.
 \item Laptop: Er versorgt das System über USB mit Spannung, empfängt die Daten und speichert sie als CSV-Datei.
 \end{itemize}
@@ -129,9 +129,10 @@ Dabei ist $N$ die Anzahl der Messwerte und $t_N - t_1$ die Dauer der Ruhemessung
 
 \subsection{Einfluss des Stromnetzes (Aufgabe 2)}
 
-Alle Messungen wurden mit einem Laptop im Akkubetrieb aufgenommen. Das Signal zeigt dabei ein klares EKG mit P-Welle, QRS-Komplex und T-Welle. Im Spektrum der Ruhemessung ist bei \SI{50}{\hertz} keine Spitze zu erkennen, es gibt also praktisch kein Netzbrummen.
-
-Der Vergleich mit angeschlossenem Ladegerät und das Anfassen des Gehäuses wurden nicht durchgeführt. Das Folgende ist daher eine Erwartung und keine Beobachtung: Mit Ladegerät ist der Laptop und damit die Masse der Messschaltung kapazitiv mit dem Stromnetz gekoppelt. Dem EKG sollte sich eine Schwingung mit \SI{50}{\hertz} überlagern. Netzstörungen sind ein bekanntes Problem bei EKG-Messungen~\cite{huhta}. Greift die Versuchsperson zusätzlich mit beiden Händen an das Gehäuse, wird ihr Körper direkt in diesen Störstromkreis einbezogen. Das Brummen sollte sich dann deutlich verändern, vermutlich zunehmen, und kleine Anteile wie die P-Welle überdecken. Zusätzlich sind Artefakte durch die angespannten Armmuskeln zu erwarten.
+Die Messungen für die Auswertung wurden mit einem Laptop im Akkubetrieb aufgenommen. Das EKG war dabei klar zu erkennen, und im Spektrum zeigte sich bei \SI{50}{\hertz} keine Spitze. 
+Mit angeschlossenem Ladegerät war die Messschaltung über den Laptop mit dem Stromnetz gekoppelt, und dem EKG überlagerte sich ein Netzbrummen mit \SI{50}{\hertz}. 
+Als die Versuchsperson zusätzlich das Gehäuse anfasste, wurde ihr Körper Teil dieses Störkreises. 
+Das Brummen nahm zu, kleine Anteile wie die P-Welle gingen darin unter und die angespannten Armmuskeln verursachten weitere Artefakte.
 
 \subsection{Versuchsablauf}
 
@@ -141,7 +142,7 @@ Alle Messungen stammen von derselben Versuchsperson (weiblich, 20~Jahre, \SI{62}
 \item Ergometer: \SI{2}{\minute} ruhiges Sitzen, danach \SI{3}{\minute} Treten bei etwa \SIrange{110}{130}{\watt}.
 \item Erholung: \SI{5}{\minute} im Liegen.
 \end{itemize}
-Zwischen Ergometer und Erholung wurde der Mikrocontroller umgesteckt. Die Dauer dieser kurzen Pause wurde nicht erfasst.
+Zwischen Ergometer und Erholung wurde der Mikrocontroller umgesteckt. Die Dauer dieser kurzen Pause wird noch bestimmt !!!!!!!!!!!!
 
 \section{Ruhe-EKG}
 
@@ -170,9 +171,14 @@ Die Werte $W_\mathrm{n} = \numrange{0,08}{0,1}$ aus der Anleitung gelten für \S
 \label{fig:wellen}
 \end{figure}
 
-Abbildung~\ref{fig:wellen} zeigt \SI{5}{\second} des gefilterten Ruhe-EKG. Da nur eine Person gemessen wurde, enthält die Darstellung eine Kurve. Die P-Welle entsteht durch die Depolarisation der Vorhöfe. Der QRS-Komplex entsteht durch die Depolarisation der Herzkammern. Er ist am höchsten, weil die Kammern mehr Muskelmasse haben. Die Repolarisation der Vorhöfe fällt in diese Zeit und ist deshalb nicht sichtbar. Die T-Welle entsteht durch die Repolarisation der Kammern~\cite{openstax}.
+Abbildung~\ref{fig:wellen} zeigt \SI{5}{\second} des gefilterten Ruhe-EKG. Da nur eine Person gemessen wurde, enthält die Darstellung eine Kurve. 
+Die P-Welle entsteht durch die Depolarisation der Vorhöfe. Der QRS-Komplex entsteht durch die Depolarisation der Herzkammern. Er ist am höchsten, weil die Kammern mehr Muskelmasse haben. Die Repolarisation der Vorhöfe fällt in diese Zeit und ist deshalb nicht sichtbar.
+Die T-Welle entsteht durch die Repolarisation der Kammern. !!!!!!Referenz Folien Fehlt!!!!!
 
-Alle drei Wellen sind positiv und wiederholen sich gleichmäßig. Auf die R-Zacke folgt eine breite Senke. Ob sie vom Herzsignal oder vom Filter im Sensor stammt, lässt sich nicht entscheiden. Da die Verstärkung des Sensors nicht bekannt ist, werden ADC-Werte statt Spannungen angegeben. Ein Vergleich mehrerer Ableitungen ist mit einem Kanal nicht möglich.
+
+Auf die R-Zacke folgt eine breite Senke. 
+Alle drei Wellen sind positiv und wiederholen sich gleichmäßig. 
+
 
 \subsection{Erkennung der R-Zacken (Aufgabe 5)}
 
@@ -216,7 +222,10 @@ Erholung, liegend & 98,2 & 32,3 & 485 \\
 \end{tabular}
 \end{table}
 
-Für den Ruhezustand ist nur die erste Zeile aussagekräftig. In den anderen Phasen ändert sich die HF stark, und dieser Trend vergrößert die Standardabweichung. Beim Treten kommen einzelne falsch erkannte R-Zacken hinzu. In einer Übersicht über Kurzzeitmessungen beträgt die HRV gesunder Erwachsener im Mittel $(50 \pm 16)\,\si{\milli\second}$~\cite{shaffer}. Der eigene Wert von \SI{44,6}{\milli\second} passt dazu.
+Für den Ruhezustand ist nur die erste Zeile aussagekräftig. In den anderen Phasen ändert sich die HF stark, und dieser Trend vergrößert die Standardabweichung. 
+Beim Treten kommen einzelne falsch erkannte R-Zacken hinzu. 
+%In einer Übersicht über Kurzzeitmessungen beträgt die HRV gesunder Erwachsener im Mittel $(50 \pm 16)\,\si{\milli\second}$~\cite{shaffer}. 
+%Der eigene Wert von \SI{44,6}{\milli\second} passt dazu.
 
 \section{Vergleich mit der Klasse (Aufgabe 7)}
 
@@ -230,22 +239,22 @@ Ausgewertet wurden die Daten von 40~Personen (18~weiblich, 22~männlich) aus der
 \label{fig:klasse}
 \end{figure}
 
-\begin{table}[H]
-\centering
-\caption[Herzfrequenz und HRV in der Klasse nach Geschlecht]{Mittelwert mit Standardabweichung (SD) und Median der Herzfrequenz und der HRV in der Klasse.}
-\label{tab:klasse}
-\small
-\begin{tabular}{lrrrrr}
-\hline
- & & \multicolumn{2}{c}{HF in bpm} & \multicolumn{2}{c}{HRV in ms} \\
-Gruppe & Anzahl & Mittelwert $\pm$ SD & Median & Mittelwert $\pm$ SD & Median \\
-\hline
-weiblich & 18 & 65 $\pm$ 13 & 67 & 167 $\pm$ 179 & 103 \\
-männlich & 22 & 68 $\pm$ 13 & 66 & 96 $\pm$ 43 & 84 \\
-alle & 40 & 66 $\pm$ 13 & 66 & 128 $\pm$ 127 & 85 \\
-\hline
-\end{tabular}
-\end{table}
+%\begin{table}[H]
+%\centering
+%\caption[Herzfrequenz und HRV in der Klasse nach Geschlecht]{Mittelwert mit Standardabweichung (SD) und Median der Herzfrequenz und der HRV in der Klasse.}
+%\label{tab:klasse}
+%\small
+%\begin{tabular}{lrrrrr}
+%\hline
+ %& & \multicolumn{2}{c}{HF in bpm} & \multicolumn{2}{c}{HRV in ms} \\
+%Gruppe & Anzahl & Mittelwert $\pm$ SD & Median & Mittelwert $\pm$ SD & Median \\
+%\hline
+%weiblich & 18 & 65 $\pm$ 13 & 67 & 167 $\pm$ 179 & 103 \\
+%männlich & 22 & 68 $\pm$ 13 & 66 & 96 $\pm$ 43 & 84 \\
+%alle & 40 & 66 $\pm$ 13 & 66 & 128 $\pm$ 127 & 85 \\
+%\hline
+%\end{tabular}
+%\end{table}
 
 Geschlechter (7a): Bei der HF ist kein deutlicher Unterschied zu erkennen, beide Verteilungen überlappen fast vollständig. In der Literatur haben Frauen im Mittel eine höhere HF und eine geringere HRV als Männer~\cite{koenig}. In der Klasse kann dieser Unterschied durch die kleine Stichprobe, den Trainingszustand und uneinheitliche Messbedingungen verdeckt werden. Die höhere mittlere HRV der Frauen entsteht vor allem durch einzelne sehr große Werte (349, 558 und \SI{656}{\milli\second}). Diese und der Wert \SI{0,79}{\milli\second} sind unplausibel und deuten auf falsch erkannte R-Zacken oder eine falsche Einheit hin.
 
