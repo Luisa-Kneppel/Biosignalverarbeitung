@@ -148,10 +148,12 @@ Zwischen Ergometer und Erholung wurde der Mikrocontroller umgesteckt. Die Dauer 
 
 \subsection{Filterung der Rohdaten}
 
-Zur Glättung wurde ein Butterworth-Tiefpass 4.~Ordnung aus SciPy~\cite{scipy} vorwärts und rückwärts angewendet, wodurch keine zeitliche Verschiebung entsteht. Die Grenzfrequenz $f_\mathrm{g}$ wird als Anteil $W_\mathrm{n}$ der Nyquist-Frequenz $f_\mathrm{s}/2$ angegeben:
+Zur Glättung wurde ein Butterworth-Tiefpass 4.~Ordnung aus SciPy~\cite{scipy} vorwärts und rückwärts angewendet, wodurch keine zeitliche Verschiebung entsteht. Die doppelte Grenzfrequenz $f_\mathrm{g}$ wird als Anteil $W_\mathrm{n}$ der Nyquist-Frequenz $f_\mathrm{s}$ angegeben:
 \begin{equation}
-W_\mathrm{n} = \frac{f_\mathrm{g}}{f_\mathrm{s}/2} = \frac{\SI{40}{\hertz}}{\SI{5159}{\hertz}/2} = \num{0,0155}
-\label{eq:wn}
+W_\mathrm{n}
+= \frac{2 f_\mathrm{g}}{f_\mathrm{s}}
+= \frac{2 \cdot \SI{40}{\hertz}}{\SI{5159}{\hertz}}
+= \num{0,0155}\label{eq:wn}
 \end{equation}
 Die Werte $W_\mathrm{n} = \numrange{0,08}{0,1}$ aus der Anleitung gelten für \SI{1000}{\hertz} und sind hier nicht übertragbar. Abbildung~\ref{fig:filter} vergleicht drei Grenzfrequenzen. Bei \SI{10}{\hertz} bleiben nur \SI{74}{\percent} der Höhe der R-Zacke erhalten, bei \SI{20}{\hertz} \SI{93}{\percent} und bei \SI{40}{\hertz} \SI{99}{\percent}. Gewählt wurden \SI{40}{\hertz}. Die Form des EKG bleibt erhalten, während Anteile ab \SI{50}{\hertz} gedämpft werden.
 
@@ -172,21 +174,12 @@ Die Werte $W_\mathrm{n} = \numrange{0,08}{0,1}$ aus der Anleitung gelten für \S
 \end{figure}
 
 Abbildung~\ref{fig:wellen} zeigt \SI{5}{\second} des gefilterten Ruhe-EKG. Da nur eine Person gemessen wurde, enthält die Darstellung eine Kurve. 
-
-Die P-Welle entsteht durch die Depolarisation der Vorhöfe. Der QRS-Komplex entsteht durch die Depolarisation der Herzkammern. Er ist am höchsten, weil die Kammern mehr Muskelmasse haben. Die Repolarisation der Vorhöfe fällt in diese Zeit und ist deshalb nicht sichtbar.
-Die T-Welle entsteht durch die Repolarisation der Kammern. !!!!!!Referenz Folien Fehlt!!!!!
-
-
-Auf die R-Zacke folgt eine breite Senke. 
-Alle drei Wellen sind positiv und wiederholen sich gleichmäßig. 
-
-
 Die P-Welle entsteht durch die Depolarisation der Vorhöfe (Atrien). Der QRS-Komplex beschreibt die Depolarisation der Herzkammern (Ventrikel). Dabei zeigt die Q-Zacke die Erregung des Kammerseptums. Bei der R-Zacke breitet sich die Erregung von der Herzbasis zur Herzspitze aus. 
 Die S-Zacke beschreibt anschließend die Erregung der basolateralen Bereiche der linken Herzkammer. Die T-Welle entsteht durch die Repolarisation der Kammern \cite[Folien 5, 9--13]{foliensatzEKG}.
 
 \subsection{Erkennung der R-Zacken (Aufgabe 5)}
 
-Die R-Zacken wurden mit der bereitgestellten Bibliothek \texttt{Lab2Functions} in drei Schritten gesucht. Hochpunkte der Ableitung finden, zu niedrige oder zu dichte Hochpunkte entfernen und danach das Maximum des EKG bestimmen. Für die Ruhe- und die Erholungsmessung wurden die Parameter der Anleitung verwendet (Höhe \num{0,4}, Distanz \num{0,5}). Auf dem Ergometer wurde die Distanz auf \num{0,7} erhöht, da sonst durch die Bewegung mehr falsche Zacken erkannt werden. In Abbildung~\ref{fig:rzacken} sitzen alle Markierungen auf den R-Zacken. In der gesamten Ruhemessung wurden 777~R-Zacken gefunden.
+Für die Darstellung wurden etwa fünf Sekunden des gefilterten EKG-Signals aus dem Experiment in Ruhe geplottet. Die R-Zacken wurden mithilfe der PeakSuche-Funktion aus \texttt{Lab2Functions} erkannt und im Plot markiert. Dazu wurden zunächst Hochpunkte der Ableitung gesucht, anschließend zu niedrige oder zu dicht beieinanderliegende Hochpunkte entfernt und schließlich die zugehörigen Maxima im EKG-Signal bestimmt. Für die Suche wurden die in der Versuchsanleitung angegebenen Parameter verwendet (Höhe \num{0,4}, Distanz \num{0,5}). Wie in Abbildung~\ref{fig:rzacken} zu erkennen ist, liegen die Markierungen auf den R-Zacken des EKG-Signals.
 
 \begin{figure}[H]
 \centering
