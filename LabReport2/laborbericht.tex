@@ -145,13 +145,13 @@ Alle Messungen stammen von derselben Versuchsperson (weiblich, 20~Jahre, \SI{62}
 
 Zwischen Ergometer und Erholung wurde der Mikrocontroller umgesteckt. Die Dauer dieser kurzen Pause wurde nicht gemessen, sondern geschätzt auf \SI{110}{\second}.
 
-Der im Diagramm gekennzeichnete Tretbeginn entspricht dem vorgegebenen und kann vom tatsächlichen leicht abweichen.
+Der im Diagramm gekennzeichnete Tretbeginn entspricht dem geplanten Start nach \SI{120}{\second}. Tatsächlich wurde etwas früher mit dem Treten begonnen.
 
 \section{Ruhe-EKG}
 
 \subsection{Filterung der Rohdaten}
 
-Zur Glättung wurde ein Butterworth-Tiefpass 4.~Ordnung aus SciPy~\cite{scipy} vorwärts und rückwärts angewendet, wodurch keine zeitliche Verschiebung entsteht. Die doppelte Grenzfrequenz $f_\mathrm{g}$ wird als Anteil $W_\mathrm{n}$ der Nyquist-Frequenz $f_\mathrm{s}$ angegeben:
+Zur Glättung wurde ein Butterworth-Tiefpass 4.~Ordnung aus SciPy~\cite{scipy} vorwärts und rückwärts angewendet, wodurch keine zeitliche Verschiebung entsteht. Die Grenzfrequenz $f_\mathrm{g}$ wird als Anteil $W_\mathrm{n}$ der Nyquist-Frequenz $f_\mathrm{s}/2$ angegeben, also der halben Abtastrate:
 \begin{equation}
 W_\mathrm{n}
 = \frac{2 f_\mathrm{g}}{f_\mathrm{s}}
@@ -201,9 +201,9 @@ HF_i = \frac{\SI{60}{\second\per\minute}}{RR_i} = \frac{\SI{60}{\second\per\minu
 Die HRV ist hier die Standardabweichung aller ungefilterten RR-Abstände:
 \begin{equation}
 HRV = \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(RR_i - \overline{RR}\right)^2}
-\label{eq:hrv}\formel{Herzratenvariabilit\"at (Standardabweichung der RR-Abst\"ande)}
+\label{eq:hrv}\formel{Herzfrequenzvariabilit\"at (Standardabweichung der RR-Abst\"ande)}
 \end{equation}
-mit $RR_i$ und dem Mittelwert $\overline{RR}$ in~\si{\milli\second} und der Anzahl $n$ der Abstände. Tabelle~\ref{tab:hf} enthält die Ergebnisse.
+mit $RR_i$ und dem Mittelwert $\overline{RR}$ in~\si{\milli\second} und der Anzahl $n$ der Abstände. Tabelle~\ref{tab:hf} enthält die Ergebnisse, die mit Python in \texttt{MainCode2} berechnet wurden.
 
 \begin{table}[H]
 \centering
@@ -247,7 +247,7 @@ Ausgewertet wurden die Daten von 40~Personen (18~weiblich, 22~männlich) aus der
 \hline
  & HF in \si{\bpm} & HRV in \si{\milli\second} \\
 \hline
-weiblich (18) & 65 $\pm$ 13 & 167 $\pm$ 179 \\
+weiblich (18) & 64 $\pm$ 13 & 167 $\pm$ 178 \\
 männlich (22) & 68 $\pm$ 13 & 96 $\pm$ 43 \\
 alle (40) & 66 $\pm$ 13 & 128 $\pm$ 127 \\
 \hline
@@ -262,7 +262,7 @@ Mit einer HF von \SI{78,1}{\bpm} liegt die eigene Messung etwa \SI{12}{\bpm} üb
 Das passt zusammen, denn bei höherer HF sind die RR-Abstände kürzer und schwanken meist weniger.
 
 Für gesunde Erwachsene ergibt sich aus Kurzzeitmessungen ein mittlerer RR-Abstand von \SI{926}{\milli\second}, also etwa \SI{65}{\bpm}~\cite{shaffer}. 
-Das Klassenmittel von \SI{66}{\bpm} ist damit als Ruhewert plausibel, einzelne Werte bis \SI{100}{\bpm} sprechen jedoch gegen vollständige Ruhe.
+Das Klassenmittel von \SI{66}{\bpm} ist damit als Ruhewert plausibel. Die einzelnen Werte streuen jedoch stark, von \SI{43}{\bpm} bis \SI{100}{\bpm}. Vor allem die hohen Werte sprechen gegen vollständige Ruhe.
 Auch die eigene HF stieg während der Messung von etwa \SI{75}{\bpm} auf bis zu \SI{82}{\bpm}, obwohl sie im Liegen eher sinken sollte. Mögliche Gründe sind Unruhe und die ungewohnte Laborsituation. 
 Sie entspricht daher eher einer HF im Liegen unter Laborbedingungen als einem echten Ruhepuls.
 
@@ -292,9 +292,9 @@ Der kurze Einbruch bei etwa \SI{212}{\second} ist kein echter Abfall. Dort wurde
 \label{fig:anstieg}
 \end{figure}
 
-Im Sitzen schwankt die HF zwischen etwa 80 und \SI{108}{\bpm} (Abbildung~\ref{fig:anstieg}). Danach steigt sie steil an, von \SI{121}{\bpm} bei \SI{120}{\second} auf \SI{138}{\bpm} bei \SI{130}{\second} und \SI{152}{\bpm} bei \SI{150}{\second}. Anschließend wird der Anstieg flacher. Nach \SI{41}{\second} sind \SI{63}{\percent} des gesamten Anstiegs erreicht.
+Im Sitzen schwankt die HF zunächst zwischen etwa 80 und \SI{108}{\bpm} (Abbildung~\ref{fig:anstieg}). Ab etwa \SI{112}{\second}, also rund \SI{8}{\second} vor dem geplanten Tretbeginn, steigt sie steil an, von \SI{96}{\bpm} auf \SI{121}{\bpm} bei \SI{120}{\second}, auf \SI{138}{\bpm} bei \SI{130}{\second} und \SI{152}{\bpm} bei \SI{150}{\second}. Anschließend wird der Anstieg flacher. \SI{41}{\second} nach dem geplanten Tretbeginn sind \SI{63}{\percent} des gesamten Anstiegs erreicht. Der schnelle Anstieg zu Beginn entsteht vor allem, weil die Aktivität des Parasympathikus rasch nachlässt. Mit zunehmender Belastung wird der Sympathikus stärker aktiv~\cite{michael}. Er wirkt langsamer, deshalb steigt die HF danach flacher an.
 
-Der frühere Anstieg lässt sich dadurch erklären, dass entweder bereits vor dem geplanten Start mit dem Treten begonnen wurde oder die Erwartung der Belastung die Herzfrequenz schon vorher erhöht hat. Dadurch, dass nur die Herzfrequenz aufgenommen wurde und nicht der tatsächliche Trittbereich, können wir den exakten Startpunkt nicht genau bestimmen.
+Der frühe Anstieg entsteht, weil die Versuchsperson bereits vor dem geplanten Start mit dem Treten begonnen hat. Als zusätzlicher Faktor kann die Erwartung der Belastung die HF schon vorher erhöht haben. Da nur das EKG und nicht der tatsächliche Tretbeginn aufgezeichnet wurde, lässt sich der genaue Startpunkt nicht bestimmen.
 
 Das Cardiac Output (Herzzeitvolumen) bezeichnet die Blutmenge, die das Herz innerhalb einer Minute pumpt. Es wird durch die Herzfrequenz und das Schlagvolumen reguliert. Eine plötzliche Aktivierung der Muskulatur bewirkt keine direkte Änderung des Cardiac Outputs, da dessen Anpassung über einen komplexen Mechanismus erfolgt, an dem das autonome Nervensystem sowie endokrine und parakrine Signalwege beteiligt sind \cite{king2023cardiac}.
 
@@ -338,7 +338,7 @@ Da die Schätzung nur der HF folgt, reagiert sie verzögert, und der Einbruch be
 
 Der gesamte Energieverbrauch $E$ ist die Fläche unter den Kurven in Abbildung~\ref{fig:energie}. Er beträgt \SI{32,7}{\kcal} für die \SI{5}{\minute} auf dem Ergometer und \SI{13,3}{\kcal} für die \SI{5}{\minute} Erholung, zusammen also \SI{46,0}{\kcal}. Die Pause dazwischen ist nicht enthalten.
 
-Für den Tagesbedarf der Versuchsperson (weiblich, \SI{62}{\kilogram}, \SI{170}{\centi\metre}, 20~Jahre) wird der Ruheumsatz nach Mifflin-St~Jeor~\cite{mifflin} mit einem Aktivitätsfaktor von \num{1,6} für mäßig aktive Personen~\cite{efsa} multipliziert:
+Für den Tagesbedarf der Versuchsperson (weiblich, \SI{62}{\kilogram}, \SI{170}{\centi\metre}, 20~Jahre) wird der Ruheumsatz nach Mifflin-St~Jeor~\cite{mifflin} mit einem Aktivitätsfaktor von \num{1,6} multipliziert. Dabei wird angenommen, dass die Versuchsperson mäßig aktiv ist~\cite{efsa}:
 \begin{equation}
 E_\mathrm{Tag} = (10\,m + \num{6,25}\,h - 5\,a - 161) \cdot \num{1,6} = \SI{1421,5}{\kcal} \cdot \num{1,6} \approx \SI{2274}{\kcal}
 \label{eq:bedarf}\formel{Tagesenergiebedarf nach Mifflin-St~Jeor}
