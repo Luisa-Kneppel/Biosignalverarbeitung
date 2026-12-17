@@ -12,13 +12,19 @@
 \definecolor{MSLightBlue}{rgb}{.31,.506,.741}
 % Set formats for each heading level
 %\titleformat*{\section}{\rmfamily\bfseries\huge\color{MSBlue}\lowercase}
-\titleformat{\section}[hang]{\rmfamily\bfseries\huge\color{MSBlue}\lowercase}{\thesection}{1em}{}[]
-\titleformat{\subsection}{\large\bfseries\sffamily\uppercase}{\thesubsection}{1em}{}
+\titleformat{\section}[hang]{\rmfamily\bfseries\huge\color{MSBlue}}{\thesection}{1em}{}[]
+\titleformat{\subsection}{\large\bfseries\sffamily}{\thesubsection}{1em}{}
 \titleformat{\subsubsection}{\sffamily\bfseries}{\thesubsubsection}{1em}{}
-\renewcommand\contentsname{\ifthenelse{\boolean{english}}{table of contents.}{inhaltsverzeichnis.}}
-\renewcommand\listfigurename{\ifthenelse{\boolean{english}}{list of figures.}{abbildungsverzeichnis.}}
-\renewcommand\listtablename{\ifthenelse{\boolean{english}}{list of tables.}{tabellenverzeichnis.}}
-\renewcommand\refname{\litname.}
+\ifthenelse{\boolean{english}}{%
+  \renewcommand\contentsname{Table of Contents}%
+  \renewcommand\listfigurename{List of Figures}%
+  \renewcommand\listtablename{List of Tables}%
+}{%
+  \renewcommand\contentsname{Inhaltsverzeichnis}%
+  \renewcommand\listfigurename{Abbildungsverzeichnis}%
+  \renewcommand\listtablename{Tabellenverzeichnis}%
+}
+\renewcommand\refname{\litname}
 \usepackage{exscale,relsize}
 \usepackage{fancyhdr}
 \usepackage[small]{caption}
@@ -33,6 +39,7 @@
 \usepackage[]{amsmath}
 \usepackage{mathrsfs}
 \usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage{makeidx}
 %\usepackage[pdftex,bookmarks=true,bookmarksnumbered=true]{hyperref}
 
