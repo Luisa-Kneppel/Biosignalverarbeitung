@@ -15,6 +15,7 @@ Laborbericht/*.blg
 *.toc
 *.lof
 *.lot
+*.loe
 *.bbl
 *.blg
 *.bcf

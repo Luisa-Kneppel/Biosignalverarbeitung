@@ -53,7 +53,7 @@ In diesem Labor wird ein einkanaliges EKG aufgezeichnet und mit Python ausgewert
 
 \section{Messsystem und Datenaufnahme}
 
-\subsection{Aufbau des Messsystems (Aufgabe 1)}
+\subsection{Aufbau des Messsystems}
 
 Abbildung~\ref{fig:system} zeigt das Messsystem und die verwendeten Materialien. Der Aufbau folgt der Laboranleitung~\cite{aufgabe2}.
 
@@ -114,7 +114,7 @@ Die Verbindungen in Abbildung~\ref{fig:system} sind:
 \item (5) Versorgung des Mikrocontrollers über dasselbe USB-Kabel.
 \end{itemize}
 
-\subsection{Code zur Datenaufnahme (Aufgabe 4)}
+\subsection{Code zur Datenaufnahme}
 
 Der Arduino-Code \texttt{Lab2Code1} liest in einer Endlosschleife mit \texttt{analogRead(A0)} den ADC-Wert und mit \texttt{micros()} die Zeit. Beides wird als Paket aus 8~Byte gesendet. 1~Byte Startzeichen (\texttt{0xAA}), 4~Byte Zeitstempel, 2~Byte Messwert und 1~Byte Prüfsumme. Die binäre Übertragung ist kürzer als eine Ausgabe als Text und erlaubt dadurch eine höhere Abtastrate.
 
@@ -123,11 +123,11 @@ Das Python-Skript \texttt{serialRead} öffnet die serielle Schnittstelle und suc
 Der Code gibt keine feste Abtastrate vor, die Schleife läuft so schnell wie möglich. Die Abtastrate $f_\mathrm{s}$ wurde deshalb aus den Zeitstempeln berechnet:
 \begin{equation}
 f_\mathrm{s} = \frac{N-1}{t_N - t_1} = \frac{3\,089\,088 - 1}{\SI{598,80}{\second}} \approx \SI{5159}{\hertz}
-\label{eq:fs}
+\label{eq:fs}\formel{Abtastrate aus den Zeitstempeln}
 \end{equation}
 Dabei ist $N$ die Anzahl der Messwerte und $t_N - t_1$ die Dauer der Ruhemessung in~\si{\second}. Der Abstand zweier Messwerte liegt in allen Messungen zwischen \SI{192}{\micro\second} und \SI{204}{\micro\second}, es fehlen keine Daten. Die geforderten \SI{1000}{\hertz} werden damit deutlich übertroffen. Die Baudrate beträgt 1\,000\,000 statt der in der Anleitung genannten 500\,000.
 
-\subsection{Einfluss des Stromnetzes (Aufgabe 2)}
+\subsection{Einfluss des Stromnetzes}
 
 Die Messungen für die Auswertung wurden mit einem Laptop im Akkubetrieb aufgenommen. Das EKG war dabei klar zu erkennen, und im Spektrum zeigte sich bei \SI{50}{\hertz} keine Spitze. 
 Mit angeschlossenem Ladegerät war die Messschaltung über den Laptop mit dem Stromnetz gekoppelt, und dem EKG überlagerte sich ein Netzbrummen mit \SI{50}{\hertz}. 
@@ -156,7 +156,7 @@ Zur Glättung wurde ein Butterworth-Tiefpass 4.~Ordnung aus SciPy~\cite{scipy} v
 W_\mathrm{n}
 = \frac{2 f_\mathrm{g}}{f_\mathrm{s}}
 = \frac{2 \cdot \SI{40}{\hertz}}{\SI{5159}{\hertz}}
-= \num{0,0155}\label{eq:wn}
+= \num{0,0155}\label{eq:wn}\formel{Normierte Grenzfrequenz des Tiefpasses}
 \end{equation}
 Die Werte $W_\mathrm{n} = \numrange{0,08}{0,1}$ aus der Anleitung gelten für \SI{1000}{\hertz} und sind hier nicht übertragbar. Abbildung~\ref{fig:filter} vergleicht drei Grenzfrequenzen. Bei \SI{10}{\hertz} bleiben nur \SI{74}{\percent} der Höhe der R-Zacke erhalten, bei \SI{20}{\hertz} \SI{93}{\percent} und bei \SI{40}{\hertz} \SI{99}{\percent}. Gewählt wurden \SI{40}{\hertz}. Die Form des EKG bleibt erhalten, während Anteile ab \SI{50}{\hertz} gedämpft werden.
 
@@ -167,7 +167,7 @@ Die Werte $W_\mathrm{n} = \numrange{0,08}{0,1}$ aus der Anleitung gelten für \S
 \label{fig:filter}
 \end{figure}
 
-\subsection{P-Welle, QRS-Komplex und T-Welle (Aufgabe 3)}
+\subsection{P-Welle, QRS-Komplex und T-Welle}
 
 \begin{figure}[H]
 \centering
@@ -180,7 +180,7 @@ Abbildung~\ref{fig:wellen} zeigt \SI{5}{\second} des gefilterten Ruhe-EKG. Da nu
 Die P-Welle entsteht durch die Depolarisation der Vorhöfe (Atrien). Der QRS-Komplex beschreibt die Depolarisation der Herzkammern (Ventrikel). Dabei zeigt die Q-Zacke die Erregung des Kammerseptums. Bei der R-Zacke breitet sich die Erregung von der Herzbasis zur Herzspitze aus. 
 Die S-Zacke beschreibt anschließend die Erregung der basolateralen Bereiche der linken Herzkammer. Die T-Welle entsteht durch die Repolarisation der Kammern \cite[Folien 5, 9--13]{foliensatzEKG}.
 
-\subsection{Erkennung der R-Zacken (Aufgabe 5)}
+\subsection{Erkennung der R-Zacken}
 
 Für die Darstellung wurden etwa fünf Sekunden des gefilterten EKG-Signals aus dem Experiment in Ruhe geplottet. Die R-Zacken wurden mithilfe der PeakSuche-Funktion aus \texttt{Lab2Functions} erkannt und im Plot markiert. Dazu wurden zunächst Hochpunkte der Ableitung gesucht, anschließend zu niedrige oder zu dicht beieinanderliegende Hochpunkte entfernt und schließlich die zugehörigen Maxima im EKG-Signal bestimmt. Für die Suche wurden die in der Versuchsanleitung angegebenen Parameter verwendet (Höhe \num{0,4}, Distanz \num{0,5}). Wie in Abbildung~\ref{fig:rzacken} zu erkennen ist, liegen die Markierungen auf den R-Zacken des EKG-Signals.
 
@@ -191,17 +191,17 @@ Für die Darstellung wurden etwa fünf Sekunden des gefilterten EKG-Signals aus 
 \label{fig:rzacken}
 \end{figure}
 
-\subsection{Mittlere Herzfrequenz und HRV (Aufgabe 6)}
+\subsection{Mittlere Herzfrequenz und HRV}
 
 Aus dem Abstand $RR_i$ zweier R-Zacken folgt die momentane Herzfrequenz $HF_i$. Beispiel mit dem ersten Abstand in Abbildung~\ref{fig:rzacken}:
 \begin{equation}
 HF_i = \frac{\SI{60}{\second\per\minute}}{RR_i} = \frac{\SI{60}{\second\per\minute}}{\SI{0,768}{\second}} = \SI{78,1}{\per\minute}
-\label{eq:hf}
+\label{eq:hf}\formel{Momentane Herzfrequenz aus dem RR-Abstand}
 \end{equation}
 Die HRV ist hier die Standardabweichung aller ungefilterten RR-Abstände:
 \begin{equation}
 HRV = \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(RR_i - \overline{RR}\right)^2}
-\label{eq:hrv}
+\label{eq:hrv}\formel{Herzratenvariabilit\"at (Standardabweichung der RR-Abst\"ande)}
 \end{equation}
 mit $RR_i$ und dem Mittelwert $\overline{RR}$ in~\si{\milli\second} und der Anzahl $n$ der Abstände. Tabelle~\ref{tab:hf} enthält die Ergebnisse.
 
@@ -227,7 +227,7 @@ Beim Treten kommen einzelne falsch erkannte R-Zacken hinzu.
 %In einer Übersicht über Kurzzeitmessungen beträgt die HRV gesunder Erwachsener im Mittel $(50 \pm 16)\,\si{\milli\second}$~\cite{shaffer}. 
 %Der eigene Wert von \SI{44,6}{\milli\second} passt dazu.
 
-\section{Vergleich mit der Klasse (Aufgabe 7)}
+\section{Vergleich mit der Klasse}
 
 Ausgewertet wurden die Daten von 40~Personen (18~weiblich, 22~männlich) aus der gemeinsamen Tabelle HeartRateData. Abbildung~\ref{fig:klasse} zeigt die Verteilungen, Tabelle~\ref{tab:klasse} Mittelwert und Standardabweichung.
 
@@ -268,7 +268,7 @@ Sie entspricht daher eher einer HF im Liegen unter Laborbedingungen als einem ec
 
 \section{Belastung und Erholung}
 
-\subsection{Herzfrequenz über die gesamte Zeit (Aufgabe 8)}
+\subsection{Herzfrequenz über die gesamte Zeit}
 
 Die HF wurde mit einem weiteren Butterworth-Tiefpass 4.~Ordnung ($W_\mathrm{n} = \num{0,1}$, bezogen auf einen Wert pro Herzschlag) geglättet.
 Abbildung~\ref{fig:gesamt} zeigt das gesamte Experiment.
@@ -283,7 +283,7 @@ Abbildung~\ref{fig:gesamt} zeigt das gesamte Experiment.
 Beim Treten steigt die HF erst schnell und dann langsamer bis auf etwa \SI{175}{\bpm}.
 Der kurze Einbruch bei etwa \SI{212}{\second} ist kein echter Abfall. Dort wurden durch Bewegungsartefakte einzelne R-Zacken falsch erkannt, und der Filter kann diese Ausreißer nur abschwächen.
 
-\subsection{Beginn der Belastung (Aufgabe 9)}
+\subsection{Beginn der Belastung}
 
 \begin{figure}[H]
 \centering
@@ -298,7 +298,7 @@ Der frühere Anstieg lässt sich dadurch erklären, dass entweder bereits vor de
 
 Das Cardiac Output (Herzzeitvolumen) bezeichnet die Blutmenge, die das Herz innerhalb einer Minute pumpt. Es wird durch die Herzfrequenz und das Schlagvolumen reguliert. Eine plötzliche Aktivierung der Muskulatur bewirkt keine direkte Änderung des Cardiac Outputs, da dessen Anpassung über einen komplexen Mechanismus erfolgt, an dem das autonome Nervensystem sowie endokrine und parakrine Signalwege beteiligt sind \cite{king2023cardiac}.
 
-\subsection{Erholung nach der Belastung (Aufgabe 10)}
+\subsection{Erholung nach der Belastung}
 
 \begin{figure}[H]
 \centering
@@ -315,12 +315,12 @@ Bei trainierten Personen ist eine kürzere Erholungszeit zu erwarten. Bei gut tr
 
 \section{Energieverbrauch}
 
-\subsection{Verlauf des Energieverbrauchs (Aufgabe 11)}
+\subsection{Verlauf des Energieverbrauchs}
 
 Der Energieverbrauch $EE$ in~\si{\kcal\per\minute} wurde mit dem Modell von Hiilloskorpi et al. berechnet, das die Netto-Herzfrequenz und die Körpermasse nutzt (Modell~3 in~\cite{hiilloskorpi}). Dabei ist $HF_\mathrm{net} = HF - HF_\mathrm{Ruhe}$ mit $HF_\mathrm{Ruhe} = \SI{78,1}{\bpm}$ und $m = \SI{62}{\kilogram}$:
 \begin{equation}
 EE = c_0 + c_1\,HF_\mathrm{net} + c_2\,m + c_3\,HF_\mathrm{net}\,m
-\label{eq:ee}
+\label{eq:ee}\formel{Energieverbrauch nach Hiilloskorpi et al.}
 \end{equation}
 Für Frauen gelten bei leichter Aktivität (Sitzen, Erholung) die Koeffizienten $c_0$ bis $c_3$ = \num{0,842}; \num{0,0107}; \num{0,00544}; \num{0,00106} und bei hoher Aktivität (Treten) \num{0,113}; \num{0,0596}; \num{0,02761}; \num{0,00049}. Dieses Modell wurde gewählt, weil es genauer ist als das Modell mit der reinen HF und keine maximale HF benötigt.
 
@@ -336,14 +336,14 @@ Diese relative Änderung ist sinnvoll. Beim Treten brauchen die Beinmuskeln deut
 Nach der Belastung fällt er schnell ab, bleibt aber leicht über dem Wert im Sitzen, weil sich der Körper noch erholt. 
 Da die Schätzung nur der HF folgt, reagiert sie verzögert, und der Einbruch bei \SI{212}{\second} entsteht durch falsch erkannte R-Zacken.
 
-\subsection{Gesamter Energieverbrauch (Aufgabe 12)}
+\subsection{Gesamter Energieverbrauch}
 
 Der gesamte Energieverbrauch $E$ ist die Fläche unter den Kurven in Abbildung~\ref{fig:energie}. Er beträgt \SI{32,7}{\kcal} für die \SI{5}{\minute} auf dem Ergometer und \SI{13,3}{\kcal} für die \SI{5}{\minute} Erholung, zusammen also \SI{46,0}{\kcal}. Die Pause dazwischen ist nicht enthalten.
 
 Für den Tagesbedarf der Versuchsperson (weiblich, \SI{62}{\kilogram}, \SI{170}{\centi\metre}, 20~Jahre) wird der Ruheumsatz nach Mifflin-St~Jeor~\cite{mifflin} mit einem Aktivitätsfaktor von \num{1,6} für mäßig aktive Personen~\cite{efsa} multipliziert:
 \begin{equation}
 E_\mathrm{Tag} = (10\,m + \num{6,25}\,h - 5\,a - 161) \cdot \num{1,6} = \SI{1421,5}{\kcal} \cdot \num{1,6} \approx \SI{2274}{\kcal}
-\label{eq:bedarf}
+\label{eq:bedarf}\formel{Tagesenergiebedarf nach Mifflin-St~Jeor}
 \end{equation}
 mit $m$ in~\si{\kilogram}, $h$ in~\si{\centi\metre} und dem Alter $a$ in Jahren. Tabelle~\ref{tab:energie} zeigt das Ergebnis in den geforderten Einheiten zusammen mit den verwendeten Referenzwerten.
 
@@ -372,6 +372,7 @@ Das Messsystem liefert in Ruhe ein sauberes EKG, aus dem sich alle R-Zacken zuve
 \newpage
 \listoffigures
 \listoftables
+\listofequations
 
 \newpage
 \bibliographystyle{IEEEtran}	

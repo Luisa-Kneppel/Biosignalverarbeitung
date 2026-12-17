@@ -45,6 +45,15 @@
 
 \newcommand{\babel}[2]{\ifthenelse{\boolean{english}}{#1}{#2}}
 
+% Formelverzeichnis: \formel{Beschreibung} innerhalb einer equation-Umgebung
+% traegt die Gleichung ein, \listofequations gibt das Verzeichnis aus.
+\makeatletter
+\newcommand{\listequationsname}{\babel{List of Equations}{Formelverzeichnis}}
+\newcommand{\listofequations}{\section*{\listequationsname}\@starttoc{loe}}
+\newcommand{\formel}[1]{\addcontentsline{loe}{equation}{\protect\numberline{\theequation}#1}}
+\newcommand*{\l@equation}{\@dottedtocline{1}{0pt}{2.3em}}
+\makeatother
+
 % color set
 \definecolorseries{foo}{rgb}{last}[rgb]{1.0,0.0,0.0}[rgb]{0.0,0.0,1.0}
 \resetcolorseries[16]{foo}
