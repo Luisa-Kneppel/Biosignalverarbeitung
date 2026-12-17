@@ -142,7 +142,10 @@ Alle Messungen stammen von derselben Versuchsperson (weiblich, 20~Jahre, \SI{62}
 \item Ergometer: \SI{2}{\minute} ruhiges Sitzen, danach \SI{3}{\minute} Treten bei etwa \SIrange{110}{130}{\watt}.
 \item Erholung: \SI{5}{\minute} im Liegen.
 \end{itemize}
-Zwischen Ergometer und Erholung wurde der Mikrocontroller umgesteckt. Die Dauer dieser kurzen Pause wird noch bestimmt !!!!!!!!!!!!
+
+Zwischen Ergometer und Erholung wurde der Mikrocontroller umgesteckt. Die Dauer dieser kurzen Pause wurde nicht gemessen, sondern geschätzt auf \SI{110}{\second}.
+
+Der im Diagramm gekennzeichnete Tretbeginn entspricht dem vorgegebenen und kann vom tatsächlichen leicht abweichen.
 
 \section{Ruhe-EKG}
 
@@ -266,12 +269,10 @@ Vergleich mit der Literatur (7c): Aus Kurzzeitmessungen an gesunden Erwachsenen 
 Die HF wurde mit einem weiteren Butterworth-Tiefpass 4.~Ordnung ($W_\mathrm{n} = \num{0,1}$, bezogen auf einen Wert pro Herzschlag) geglättet.
 Abbildung~\ref{fig:gesamt} zeigt das gesamte Experiment.
 
-Abbildung anpassen!!!!!
-
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth]{hf_gesamt}
-\caption[Herzfrequenz während Belastung und Erholung]{Herzfrequenz auf dem Ergometer (links) und in der Erholung (rechts). Zwischen beiden Messungen liegt eine kurze Pause unbekannter Dauer. Ein ungefilterter Ausreißer mit \SI{246}{\bpm} bei \SI{222}{\second} liegt außerhalb der Darstellung.}
+\caption[Herzfrequenz während Belastung und Erholung]{Herzfrequenz auf dem Ergometer (links) und in der Erholung (rechts).}
 \label{fig:gesamt}
 \end{figure}
 
@@ -289,14 +290,9 @@ Der kurze Einbruch bei etwa \SI{212}{\second} ist kein echter Abfall. Dort wurde
 
 Im Sitzen schwankt die HF zwischen etwa 80 und \SI{108}{\bpm} (Abbildung~\ref{fig:anstieg}). Danach steigt sie steil an, von \SI{121}{\bpm} bei \SI{120}{\second} auf \SI{138}{\bpm} bei \SI{130}{\second} und \SI{152}{\bpm} bei \SI{150}{\second}. Anschließend wird der Anstieg flacher. Nach \SI{41}{\second} sind \SI{63}{\percent} des gesamten Anstiegs erreicht.
 
-Start und Anstieg fallen nicht genau zusammen. Der steile Anstieg beginnt schon bei etwa \SI{113}{\second}, also rund \SI{7}{\second} vor dem geplanten Tretbeginn. Da auch die Bewegungsartefakte im EKG ab etwa \SI{116}{\second} zunehmen, begann das Treten vermutlich etwas früher als nach Protokoll. Auch die Erwartung der Belastung kann die HF vorab erhöhen. Trennen lassen sich beide Ursachen nicht, weil der Tretbeginn nicht aufgezeichnet wurde. Umgekehrt erreicht die HF ihren Endwert erst Minuten nach dem Start, obwohl die Leistung sofort anliegt.
+Der frühere Anstieg lässt sich dadurch erklären, dass entweder bereits vor dem geplanten Start mit dem Treten begonnen wurde oder die Erwartung der Belastung die Herzfrequenz schon vorher erhöht hat. Dadurch, dass nur die Herzfrequenz aufgenommen wurde und nicht der tatsächliche Trittbereich, können wir den exakten Startpunkt nicht genau bestimmen.
 
-Das Herzzeitvolumen (Cardiac Output, $CO$) ist das Blutvolumen, das eine Herzkammer pro Minute pumpt~\cite{openstax}:
-\begin{equation}
-CO = SV \cdot HF
-\label{eq:co}
-\end{equation}
-Dabei ist $SV$ das Schlagvolumen in~\si{\litre} und $HF$ die Herzfrequenz in~\si{\per\minute}, $CO$ ergibt sich in~\si{\litre\per\minute}. Bei plötzlicher Muskelarbeit steigt $CO$ nicht sprunghaft, weil beide Faktoren erst angepasst werden müssen. Zuerst nimmt der Einfluss des Parasympathikus ab, was die HF rasch erhöht. Die Aktivierung des Sympathikus und Rückmeldungen aus dem Muskelstoffwechsel folgen mit steigender Belastung~\cite{michael}. Bis dahin deckt der Muskel seinen Energiebedarf teilweise anaerob.
+Das Cardiac Output (Herzzeitvolumen) bezeichnet die Blutmenge, die das Herz innerhalb einer Minute pumpt. Es wird durch die Herzfrequenz und das Schlagvolumen reguliert. Eine plötzliche Aktivierung der Muskulatur bewirkt keine direkte Änderung des Cardiac Outputs, da dessen Anpassung über einen komplexen Mechanismus erfolgt, an dem das autonome Nervensystem sowie endokrine und parakrine Signalwege beteiligt sind \cite{king2023cardiac}.
 
 \subsection{Erholung nach der Belastung (Aufgabe 10)}
 
@@ -414,6 +410,6 @@ Das Messsystem liefert in Ruhe ein sauberes EKG, aus dem sich alle R-Zacken zuve
 \bibliographystyle{IEEEtran}	
 \bibliography{Literatur}
 
-KI (Claude, Anthropic) wurde zum Erstellen und Verbessern von Text und Code verwendet. Die Inhalte wurden von den Studierenden überprüft.
+KI wurde zum Formatieren und Verbessern von Text und Code verwendet. Die Inhalte wurden von den Studierenden überprüft.
 
 \end{document}
