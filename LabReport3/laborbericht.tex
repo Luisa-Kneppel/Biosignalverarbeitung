@@ -1,0 +1,301 @@
+% LaTeX-Vorlage Version 3.0,  Juni 2010
+% erstellt von Dr. Andreas Drauschke und Dr. Susanne Teschl
+% Modifiziert von Dr. Andreas Mehrle (andreas.mehrle@mci.edu)
+
+\documentclass[a4paper,oneside,10pt]{article}%{scrreprt}
+
+\usepackage{ifthen}
+\newboolean{english}
+%\setboolean{english}{true}		% auskommentieren fuer deutsche Version
+
+\input{definitions.tex}
+
+% Ergaenzungen fuer diesen Bericht
+\usepackage{url}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\sisetup{locale=DE}
+\setlength{\headheight}{15.6pt}
+\graphicspath{{Abbildungen/}}
+
+% Platzhalter fuer noch offene Textteile (vor der Abgabe alle entfernen!)
+\newcommand{\offen}[1]{\textcolor{red}{\textbf{[offen:} #1\textbf{]}}}
+
+\def\labtitle{Biosignalverarbeitung Labor}
+\def\labcode{MGST-B-3-BB-BS-ILV}
+\def\labname{Elektromyografie (EMG)}
+\def\labnum{3}
+
+\def\study{Bachelor Medizin-, Gesundheits- und Sporttechnologie}
+\def\term{3.}
+\def\lecturer{Gerda Strutzenberger, Aitor Morillo Rascon}
+\def\group{MGST 2025}
+\def\student{Nele Janina Hinz, Luisa Kneppel (Gruppe B5)}
+
+\def\litname{Literatur}
+
+\begin{document}
+
+% Kopf- und Fusszeilen initiieren
+\pagestyle{empty}	% keine Seitenzahlen auf Deckblatt und Verzeichnissen
+
+\input{deckblatt.tex}
+
+\tableofcontents%\thispagestyle{empty}
+
+\newpage
+
+% Kopf- und Fusszeilen initiieren
+\pagestyle{fancy}
+\setcounter{page}{1}	% Hauptteil beginnt mit Seite 1
+
+\section{Einleitung}
+
+In diesem Labor wird mit einem einkanaligen Oberflächen-EMG die Aktivität des \offen{M.~biceps brachii, prüfen} aufgezeichnet und mit Python ausgewertet. Beide Gruppenmitglieder führten drei Experimente durch: die maximale willkürliche Kontraktion (MVC), die relative Muskelaktivierung bei drei Gewichten und einen Ermüdungsversuch. Ausgewertet werden die Hüllkurve des EMG und die Medianfrequenz des Leistungsspektrums. Die Auswertung befindet sich im Notebook \texttt{MainCode3.ipynb}.
+
+\section{Messsystem}
+
+\subsection{Aufbau}
+
+Abbildung~\ref{fig:system} zeigt das Messsystem mit Muskel und Elektrodenplatzierung. Der Aufbau folgt der Laboranleitung~\cite{aufgabe3}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth, font=\footnotesize,
+  box/.style={draw, thick, minimum width=2.3cm, minimum height=1.1cm, align=center, fill=white},
+  lbl/.style={font=\scriptsize, align=center},
+  el/.style={circle, draw, thick, minimum size=3.2mm, inner sep=0pt}
+]
+  % --- Arm (Seitenansicht, Ellbogen links, Schulter rechts, Ellbogen 90 Grad gebeugt)
+  \filldraw[fill=black!6, draw=black!50, rounded corners=6pt] (-0.05,-0.45) rectangle (0.85,3.0);   % Unterarm
+  \filldraw[fill=black!6, draw=black!50] (0.42,3.38) circle (0.42);                                  % Hand
+  \filldraw[fill=black!6, draw=black!50, rounded corners=8pt] (0,-0.5) rectangle (5.1,0.5);          % Oberarm
+  \filldraw[fill=red!25, draw=red!50!black] (2.9,0.42) ellipse (1.75 and 0.40);                       % Bizeps
+  \node[lbl, text=red!50!black] at (2.9,0.3) {M.~biceps brachii};
+  \node[lbl, text=black!60] at (0.42,3.38) {Hand};
+  \node[lbl, text=black!60] at (4.75,-0.25) {Schulter};
+
+  % --- Elektroden
+  \node[el, fill=white]   (e1)  at (2.55,0.62) {};
+  \node[el, fill=red!80]  (e2)  at (3.35,0.62) {};
+  \node[el, fill=black]   (ref) at (0.40,-0.22) {};
+  \node[lbl, above left=0pt and 0pt of e1] {weiß};
+  \node[lbl, above right=0pt and 0pt of e2] {rot};
+  \node[lbl, anchor=north] at (2.2,-1.45) {Referenzelektrode (schwarz) am Ellbogen \offen{prüfen}};
+  \draw[<->, thin] ([yshift=3.5mm]e1.center) -- node[above, lbl]{\SI{2}{\centi\metre}} ([yshift=3.5mm]e2.center);
+
+  % --- Komponenten
+  \node[box] (se)  at (7.6,2.0)  {EMG-Sensor\\Grove EMG Detector};
+  \node[box] (adc) at (12.2,2.0) {Analog-Digital-\\Wandler ADS1015\\(12 Bit)};
+  \node[box] (mc)  at (12.2,-0.7) {Mikrocontroller\\Arduino};
+  \node[box] (pc)  at (7.6,-0.7) {Laptop\\(Python)};
+
+  % --- (1) Elektrodenkabel
+  \draw[thick] (e1) -- (2.55,2.2) -- ([yshift=2mm]se.west);
+  \draw[thick] (e2) -- (3.35,2.0) -- (se.west);
+  \draw[thick] (ref) -- (0.40,-1.35) -- (5.6,-1.35) -- (5.6,1.8) -- ([yshift=-2mm]se.west);
+  \node[lbl, above] at (4.5,2.2) {(1) Elektrodenkabel, analog};
+
+  % --- Signalpfade
+  \draw[->, thick] ([yshift=2.5mm]se.east) -- node[above, lbl]{(2) EMG analog,\\SIG $\rightarrow$ AIN0} ([yshift=2.5mm]adc.west);
+  \draw[<->, thick] ([xshift=3mm]adc.south) -- node[right, lbl]{(3) I$^2$C\\SDA, SCL\\\SI{400}{\kilo\hertz}} ([xshift=3mm]mc.north);
+  \draw[->, thick] ([yshift=2.5mm]mc.west) -- node[above, lbl]{(4) UART über USB\\\num{500000}~Baud} ([yshift=2.5mm]pc.east);
+
+  % --- Versorgung (gestrichelt)
+  \draw[<-, thick, dashed] ([yshift=-2.5mm]mc.west) -- node[below, lbl]{(5) USB \SI{5}{\volt}, GND} ([yshift=-2.5mm]pc.east);
+  \draw[->, thick, dashed] ([xshift=-3mm]mc.north) -- ([xshift=-3mm]adc.south);
+  \draw[->, thick, dashed] ($([xshift=-3mm]mc.north)+(0,0.75)$) -| node[pos=0.25, above, lbl]{(6) \SI{3,3}{\volt}, GND} (se.south);
+\end{tikzpicture}}
+\caption[Messsystem mit Muskel und Elektrodenplatzierung]{Messsystem mit Muskel und Elektrodenplatzierung (Seitenansicht des rechten Arms \offen{prüfen}). Durchgezogene Linien sind Signalpfade, gestrichelte Linien die Spannungsversorgung.}
+\label{fig:system}
+\end{figure}
+
+Die Komponenten haben folgende Aufgaben:
+\begin{itemize}
+\item Elektroden: Die beiden Messelektroden (weiß, rot) kleben im Abstand von etwa \SI{2}{\centi\metre} auf dem Muskelbauch, parallel zum Faserverlauf~\cite{seniam}. Die Referenzelektrode (schwarz) klebt auf dem Ellbogen, über Knochen und damit ohne Muskelaktivität. \offen{Hautvorbereitung (rasiert, gereinigt?) und genaue Lage prüfen}
+\item EMG-Sensor: Er verstärkt die Spannungsdifferenz der beiden Messelektroden gegenüber der Referenz. In Ruhe liegt sein Ausgang bei etwa \SI{1,5}{\volt}~\cite{grove}.
+\item Analog-Digital-Wandler ADS1015: Er wandelt die Sensorspannung mit \SI{12}{Bit} im Messbereich \SI{\pm 2,048}{\volt} um, ein Schritt entspricht also \SI{1}{\milli\volt}. Er arbeitet kontinuierlich mit \num{3300} Wandlungen pro Sekunde~\cite{ads1015}.
+\item Mikrocontroller: Er liest den letzten Wert des ADS1015 über I$^2$C aus, ergänzt einen Zeitstempel und sendet beides an den Laptop.
+\item Laptop: Er versorgt das System über USB, empfängt die Pakete und speichert sie als CSV-Datei.
+\end{itemize}
+
+Die Verbindungen in Abbildung~\ref{fig:system} sind:
+\begin{itemize}
+\item (1) Elektrodenkabel: drei analoge Leitungen mit den Potentialen an der Haut.
+\item (2) Signalleitung: verstärktes, analoges EMG vom Sensorausgang zum Eingang AIN0 des ADS1015.
+\item (3) I$^2$C-Bus (SDA: Daten, SCL: Takt) mit \SI{400}{\kilo\hertz} (Fast Mode). Der Mikrocontroller ist Master, der ADS1015 Slave mit der Adresse \texttt{0x48}.
+\item (4) Serielle Schnittstelle (UART) mit \num{500000}~Baud, über USB an den Laptop weitergegeben.
+\item (5) Versorgung des Mikrocontrollers über dasselbe USB-Kabel.
+\item (6) Versorgung von ADS1015 und Sensor durch den Mikrocontroller. \offen{Spannung prüfen: 3,3\,V oder 5\,V}
+\end{itemize}
+
+\subsection{Unterschiede zu den vorherigen Laboren}
+
+Sensor, Elektroden, Mikrocontroller und Laptop wurden bereits für das EKG in Labor~2 verwendet. Unterschiede in diesem Experiment:
+\begin{itemize}
+\item Die Elektroden kleben auf einem Skelettmuskel statt auf dem Brustkorb. Der Sensor misst also die Aktionspotentiale der motorischen Einheiten statt der Erregung des Herzens.
+\item Statt des internen \SI{10}{Bit}-Wandlers des Mikrocontrollers wird der externe ADS1015 mit \SI{12}{Bit} verwendet, der über den I$^2$C-Bus angebunden ist. Den I$^2$C-Bus gab es bisher nur beim Beschleunigungssensor in Labor~1. \offen{prüfen}
+\item Die Baudrate beträgt \num{500000} statt \num{1000000}.
+\end{itemize}
+
+\subsection{Datenaufnahme}
+
+Der Arduino-Code \texttt{Lab3Code1} stellt den ADS1015 einmal auf kontinuierliche Wandlung ein und liest danach in einer Endlosschleife den aktuellen Wert über I$^2$C aus. Wie in Labor~2 wird jeder Wert mit Zeitstempel als Paket aus 8~Byte gesendet (Startzeichen, Zeitstempel, Messwert, Prüfsumme), und das Python-Skript \texttt{serialRead} übernimmt nur Pakete mit richtiger Prüfsumme.
+
+Aus den Zeitstempeln folgt eine Abtastrate von
+\begin{equation}
+f_\mathrm{s} = \frac{N-1}{t_N - t_1} \approx \SI{4970}{\hertz}
+\label{eq:fs}\formel{Abtastrate aus den Zeitstempeln}
+\end{equation}
+mit der Anzahl $N$ der Messwerte und der Messdauer $t_N - t_1$. Der ADS1015 liefert jedoch nur \num{3300} neue Werte pro Sekunde. Der Mikrocontroller liest deshalb denselben Wert oft zweimal, in den Messungen sind \SIrange{47}{79}{\percent} der Folgewerte gleich. Die tatsächliche Abtastrate beträgt also \SI{3300}{\hertz}, mit einer Nyquist-Frequenz von \SI{1650}{\hertz}. Das reicht für das EMG, dessen Leistung unter \SI{450}{\hertz} liegt~\cite{deluca1997}.
+
+\section{Versuchsaufbau und -ablauf}
+
+\offen{Beschreibung des MVC-Aufbaus (Aufgabe 4, 2 Punkte): Körperposition, Gelenkwinkel des Ellbogens, wogegen gedrückt bzw. gezogen wurde, Dauer, Pausen zwischen den Versuchen, Anfeuerung}
+
+\offen{Warum erlaubt dieser Aufbau eine maximale Kontraktion? Stichpunkte: isometrisch (keine Bewegung, fester Widerstand), Ellbogenwinkel mit großem Kraftarm/optimaler Überlappung von Aktin und Myosin, Körper fixiert (keine Ausweichbewegung, andere Muskeln helfen nicht mit), Anfeuerung/Motivation, mehrere Versuche}
+
+Alle Experimente wurden von beiden Gruppenmitgliedern durchgeführt:
+\begin{itemize}
+\item MVC: drei Versuche mit je etwa \SI{5}{\second} Kontraktion.
+\item Relative Muskelaktivierung: Halten von \SI{2,5}{\kilo\gram}, \SI{5}{\kilo\gram} und \SI{10}{\kilo\gram} für je etwa \SI{8}{\second}. \offen{Ellbogenwinkel/Position prüfen}
+\item Ermüdung: drei Versuche mit je etwa \SI{11}{\second} Kontraktion. \offen{Last und Pausen prüfen}
+\end{itemize}
+
+Abweichend von der Anleitung beginnt die Kontraktion in fast allen Aufnahmen schon bei $t = 0$. Die geforderte Pause von \SIrange{1}{2}{\second} ist nur am Ende vorhanden, bei den Gewichten auch dort nicht. Der Bereich der Kontraktion wurde deshalb automatisch über einen Schwellenwert der Hüllkurve bestimmt und nicht per Hand ausgewählt.
+
+\section{Maximale willkürliche Kontraktion}
+
+\subsection{Vorverarbeitung}
+
+Abbildung~\ref{fig:mvc} zeigt die Vorverarbeitung an einem MVC-Versuch von Nele. Alle Filter sind Butterworth-Filter 4.~Ordnung aus SciPy~\cite{scipy}, die vorwärts und rückwärts angewendet werden, wodurch keine zeitliche Verschiebung entsteht.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{mvc_vorverarbeitung}
+\caption[Vorverarbeitung eines MVC-Versuchs]{Vorverarbeitung des ersten MVC-Versuchs von Nele: (a) Rohsignal ohne Mittelwert, (b) nach dem Bandpass, (c) gleichgerichtet mit Hüllkurve. Grün ist der ausgewertete Bereich der Kontraktion.}
+\label{fig:mvc}
+\end{figure}
+
+\begin{enumerate}
+\item Mittelwert entfernen: \offen{warum? Gleichanteil von ca. 1,5\,V am Sensorausgang, sonst wird nach dem Gleichrichten nur der Offset gemessen}
+\item Bandpass \SIrange{20}{450}{\hertz}~\cite{deluca1997}: \offen{warum? unter 20\,Hz Bewegungsartefakte und Kabelbewegung (Drift in Abb.~\ref{fig:mvc}a), über 450\,Hz kaum EMG, nur Rauschen}
+\item Gleichrichten (Betrag): \offen{warum? EMG schwankt um 0, Mittelwert wäre ca. 0, erst der Betrag zeigt die Stärke}
+\item Hüllkurve (Tiefpass \SI{5}{\hertz}): \offen{warum? glättet, zeigt Verlauf der Aktivierung, Wert pro Zeitpunkt für die MVC}
+\end{enumerate}
+
+\subsection{Mittlere MVC je Person}
+
+Die MVC eines Versuchs ist der Mittelwert der Hüllkurve im Bereich der Kontraktion, die MVC einer Person der Mittelwert ihrer drei Versuche (Tabelle~\ref{tab:mvc}). Die Einheit ist \si{\milli\volt} am Ausgang des Sensors, also nach der Verstärkung.
+
+\begin{table}[H]
+\centering
+\caption[Mittlere MVC-Muskelaktivität je Person]{Mittlere MVC-Muskelaktivität (Hüllkurve) je Versuch und Person in \si{\milli\volt} am Sensorausgang.}
+\label{tab:mvc}
+\small
+\begin{tabular}{lrrrr}
+\hline
+Person & Versuch 1 & Versuch 2 & Versuch 3 & Mittelwert $\pm$ SD \\
+\hline
+Nele  & 16,14 & 11,77 & 13,81 & 13,91 $\pm$ 2,19 \\
+Luisa &  8,57 &  8,27 &  7,64 &  8,16 $\pm$ 0,47 \\
+\hline
+\end{tabular}
+\end{table}
+
+\offen{Auffälligkeiten (1 Punkt): Neles MVC ist etwa 1,7-mal so groß wie Luisas und schwankt stärker (SD 2,19 vs. 0,47\,mV). Hypothesen: unterschiedliche Dicke des Unterhautfettgewebes, Hautwiderstand/Hautvorbereitung, Elektrodenlage relativ zum Muskelbauch, Muskelmasse, Motivation. Außerdem: Neles Wert bei 10\,kg liegt über ihrer MVC (Abschnitt~\ref{sec:relativ}), ihre MVC war also vermutlich nicht maximal.}
+
+\section{Relative Muskelaktivierung}
+\label{sec:relativ}
+
+Die relative Aktivierung ist die mittlere Hüllkurve beim Halten eines Gewichts, bezogen auf die MVC derselben Person:
+\begin{equation}
+A_\mathrm{rel} = \frac{\overline{EMG}_\mathrm{Gewicht}}{\overline{EMG}_\mathrm{MVC}} \cdot \SI{100}{\percent}
+\label{eq:rel}\formel{Relative Muskelaktivierung}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\linewidth]{relative_aktivierung}
+\caption[Relative Muskelaktivierung über dem Gewicht]{Relative Muskelaktivierung von Luisa in Prozent ihrer MVC über dem gehaltenen Gewicht.}
+\label{fig:relativ}
+\end{figure}
+
+Bei Luisa steigt die Aktivierung von \SI{24}{\percent} bei \SI{2,5}{\kilo\gram} über \SI{33}{\percent} bei \SI{5}{\kilo\gram} auf \SI{77}{\percent} bei \SI{10}{\kilo\gram} (Abbildung~\ref{fig:relativ}). Bei Nele ergeben sich \SI{27}{\percent}, \SI{55}{\percent} und \SI{111}{\percent}.
+
+\offen{Physiologische Mechanismen (wenige Sätze): Rekrutierung zusätzlicher motorischer Einheiten nach dem Größenprinzip~\cite{henneman} (erst kleine, langsame, dann große, schnelle Einheiten) und Erhöhung der Entladungsrate (Rate Coding). Beides vergrößert die Summe der Aktionspotentiale und damit die EMG-Amplitude. Zusammenhang hier nicht linear: warum?}
+
+\section{Ermüdung}
+
+\subsection{Leistungsspektrum}
+
+Für jeden der drei Ermüdungsversuche wurden Fenster von \SI{2}{\second} am Beginn, in der Mitte und am Ende der Kontraktion ausgewertet. Das rohe Leistungsspektrum ist das Betragsquadrat der FFT des bandpassgefilterten Signals (\texttt{get\_power} aus \texttt{Lab3Functions}). Für das gefilterte Spektrum wurde es mit einem gleitenden Mittelwert über \SI{10}{\hertz} geglättet. Die Medianfrequenz $f_\mathrm{med}$ teilt die Fläche unter dem gefilterten Spektrum $P(f)$ zwischen \SI{20}{\hertz} und \SI{450}{\hertz} in zwei gleich große Hälften:
+\begin{equation}
+\int_{\SI{20}{\hertz}}^{f_\mathrm{med}} P(f)\,\mathrm{d}f = \int_{f_\mathrm{med}}^{\SI{450}{\hertz}} P(f)\,\mathrm{d}f
+\label{eq:mdf}\formel{Medianfrequenz des Leistungsspektrums}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{leistungsspektrum}
+\caption[Leistungsspektrum am Beginn eines Ermüdungsversuchs]{Rohes und gefiltertes Leistungsspektrum mit Medianfrequenz am Beginn des ersten Ermüdungsversuchs von Luisa.}
+\label{fig:spektrum}
+\end{figure}
+
+Fast die gesamte Leistung liegt unter \SI{150}{\hertz} (Abbildung~\ref{fig:spektrum}). \offen{Bewerten: Für das Oberflächen-EMG wird Leistung bis ca. 450\,Hz erwartet~\cite{deluca1997}. Vermutlich filtert der Sensor selbst bereits höhere Frequenzen heraus, die Medianfrequenzen sind daher niedriger als in der Literatur.}
+
+\subsection{Frequenzgehalt und Fasertypen}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{spektrum_fasertypen}
+\caption[Frequenzgehalt des EMG und Fasertypen]{(a) Schematische Aktionspotentiale einer motorischen Einheit (MUAP) mit langsamen Typ-I- und schnellen Typ-II-Fasern, (b) deren Leistungsspektren mit Medianfrequenz (gestrichelt), (c) gemessene, normierte Spektren am Beginn und am Ende des ersten Ermüdungsversuchs von Luisa.}
+\label{fig:fasertypen}
+\end{figure}
+
+\offen{Ein Absatz (3 Punkte), Stichpunkte: Das Oberflächen-EMG ist die Summe der MUAPs aller aktiven motorischen Einheiten. Das Leistungsspektrum zeigt, wie sich die Signalleistung auf die Frequenzen verteilt. Typ-II-Fasern (schnell, groß) leiten schneller, ihre MUAPs sind kürzer und enthalten mehr hohe Frequenzen (Abb.~\ref{fig:fasertypen}a, b). Typ-I-Fasern (langsam, ermüdungsresistent) erzeugen längere MUAPs mit tieferen Frequenzen. Bei Ermüdung sinkt die Leitungsgeschwindigkeit (Laktat, pH), die MUAPs werden länger, das Spektrum verschiebt sich zu tieferen Frequenzen und die Medianfrequenz sinkt~\cite{deluca1984}. Abb.~\ref{fig:fasertypen}c: in der Messung kaum Verschiebung.}
+
+\subsection{Medianfrequenz über die Zeit}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{medianfrequenz}
+\caption[Medianfrequenz während der Ermüdungsversuche]{Medianfrequenz am Beginn, in der Mitte und am Ende der drei Ermüdungsversuche von Luisa.}
+\label{fig:mdf}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption[Medianfrequenz der Ermüdungsversuche]{Medianfrequenz in \si{\hertz} der drei Ermüdungsversuche von Luisa.}
+\label{tab:mdf}
+\small
+\begin{tabular}{lrrrr}
+\hline
+Versuch & Beginn & Mitte & Ende & Ende $-$ Beginn \\
+\hline
+1 & 43,0 & 50,0 & 44,5 & $+$1,5 \\
+2 & 44,0 & 42,5 & 40,5 & $-$3,5 \\
+3 & 50,0 & 46,0 & 45,0 & $-$5,0 \\
+\hline
+\end{tabular}
+\end{table}
+
+\offen{Ein paar Sätze (3 Punkte): Erwartung: Medianfrequenz sinkt mit der Ermüdung~\cite{deluca1984}. Ergebnis: in Versuch 2 und 3 sinkt sie um 3,5 bzw. 5\,Hz, in Versuch 1 nicht; zwischen Mitte und Ende sinkt sie in allen drei Versuchen. Insgesamt kleine, nicht konsistente Änderungen. Gründe: Kontraktion nur ca. 11\,s (zu kurz für deutliche Ermüdung), Last?, Sensor schneidet hohe Frequenzen ab, Fenster von 2\,s mit wenig Leistung, keine Pausen zwischen den Versuchen?}
+
+\section{Fazit}
+
+\offen{Kurze Zusammenfassung: MVC 13,9 bzw. 8,2\,mV, Aktivierung steigt mit dem Gewicht, Medianfrequenz zeigt kaum Ermüdung. Wichtigste Einschränkungen: fehlende Pause vor der Kontraktion, MVC bei Nele nicht maximal, kurze Ermüdungsversuche, Bandbreite des Sensors. Verbesserungen für künftige Messungen.}
+
+\newpage
+\listoffigures
+\listoftables
+\listofequations
+
+\newpage
+\bibliographystyle{IEEEtran}
+\bibliography{Literatur}
+
+KI wurde zum Formatieren und Verbessern von Text und Code verwendet. Die Inhalte wurden von den Studierenden überprüft.
+
+\end{document}

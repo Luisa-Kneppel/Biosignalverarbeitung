@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# weight 1: 2.5 kg
+# weight 2: 5 kg
+# weight 3: 10 kg
 import numpy as np
 from pathlib import Path
 from scipy import fftpack
