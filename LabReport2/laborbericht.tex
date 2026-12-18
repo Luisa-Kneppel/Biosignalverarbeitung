@@ -65,7 +65,7 @@ Abbildung~\ref{fig:system} zeigt das Messsystem und die verwendeten Materialien.
   lbl/.style={font=\scriptsize, align=center}
 ]
   \node[box] (el) {Elektroden\\(3 Stück)};
-  \node[box, right=1.0cm of el] (se) {EMG/EKG-\\Sensor};
+  \node[box, right=1.0cm of el] (se) {EKG-\\Sensor};
   \node[box, right=2.2cm of se] (mc) {Mikrocontroller\\mit 10-Bit-ADC};
   \node[box, right=2.0cm of mc] (pc) {Laptop\\(Python)};
   \draw[->, thick] (el) -- node[above, lbl]{(1)\\analog} (se);
@@ -100,7 +100,7 @@ Abbildung~\ref{fig:system} zeigt das Messsystem und die verwendeten Materialien.
 Die Komponenten haben folgende Aufgaben:
 \begin{itemize}
 \item Elektroden: Sie nehmen die Potentiale an der Haut ab. Elektrode 1 (weiß) klebt am Manubrium, Elektrode 2 (rot) am Punkt V6, die Referenzelektrode (schwarz) am siebten Halswirbel.
-\item EMG/EKG-Sensor: Er verstärkt die Spannungsdifferenz der beiden Messelektroden. %Das Ausgangssignal liegt in Ruhe bei etwa \SI{1,5}{\volt}~\cite{grove}.
+\item EKG-Sensor: Er verstärkt die Spannungsdifferenz der beiden Messelektroden. %Das Ausgangssignal liegt in Ruhe bei etwa \SI{1,5}{\volt}~\cite{grove}.
 \item Mikrocontroller: Sein ADC wandelt die Sensorspannung in Werte von 0 bis 1023 um. Zu jedem Wert wird ein Zeitstempel gesendet.
 \item Laptop: Er versorgt das System über USB mit Spannung, empfängt die Daten und speichert sie als CSV-Datei.
 \end{itemize}
