@@ -129,8 +129,8 @@ Dabei ist $N$ die Anzahl der Messwerte und $t_N - t_1$ die Dauer der Ruhemessung
 
 \subsection{Einfluss des Stromnetzes}
 
-Die Messungen für die Auswertung wurden mit einem Laptop im Akkubetrieb aufgenommen. Das EKG war dabei klar zu erkennen, und im Spektrum zeigte sich bei \SI{50}{\hertz} keine Spitze. 
-Mit angeschlossenem Ladegerät war die Messschaltung über den Laptop mit dem Stromnetz gekoppelt, und dem EKG überlagerte sich ein Netzbrummen mit \SI{50}{\hertz}. 
+Die Messungen für die Auswertung wurden mit einem Laptop im Akkubetrieb aufgenommen. Das EKG war dabei klar zu erkennen und im Spektrum zeigte sich bei \SI{50}{\hertz} keine Spitze. 
+Mit angeschlossenem Ladegerät war die Messschaltung über den Laptop mit dem Stromnetz gekoppelt und dem EKG überlagerte sich ein Netzbrummen mit \SI{50}{\hertz}. 
 Als die Versuchsperson zusätzlich das Gehäuse anfasste, wurde ihr Körper Teil dieses Störkreises. 
 Das Brummen nahm zu, kleine Anteile wie die P-Welle gingen darin unter und die angespannten Armmuskeln verursachten weitere Artefakte.
 
@@ -222,7 +222,7 @@ Erholung, liegend & 98,2 & 32,3 & 485 \\
 \end{tabular}
 \end{table}
 
-Für den Ruhezustand ist nur die erste Zeile aussagekräftig. In den anderen Phasen ändert sich die HF stark, und dieser Trend vergrößert die Standardabweichung. 
+Für den Ruhezustand ist nur die erste Zeile aussagekräftig. In den anderen Phasen ändert sich die HF stark und dieser Trend vergrößert die Standardabweichung. 
 Beim Treten kommen einzelne falsch erkannte R-Zacken hinzu. 
 %In einer Übersicht über Kurzzeitmessungen beträgt die HRV gesunder Erwachsener im Mittel $(50 \pm 16)\,\si{\milli\second}$~\cite{shaffer}. 
 %Der eigene Wert von \SI{44,6}{\milli\second} passt dazu.
@@ -281,7 +281,7 @@ Abbildung~\ref{fig:gesamt} zeigt das gesamte Experiment.
 \end{figure}
 
 Beim Treten steigt die HF erst schnell und dann langsamer bis auf etwa \SI{175}{\bpm}.
-Der kurze Einbruch bei etwa \SI{212}{\second} ist kein echter Abfall. Dort wurden durch Bewegungsartefakte einzelne R-Zacken falsch erkannt, und der Filter kann diese Ausreißer nur abschwächen.
+Der kurze Einbruch bei etwa \SI{212}{\second} ist kein echter Abfall. Dort wurden durch Bewegungsartefakte einzelne R-Zacken falsch erkannt und der Filter kann diese Ausreißer nur abschwächen.
 
 \subsection{Beginn der Belastung}
 
@@ -315,7 +315,8 @@ Bei trainierten Personen ist eine kürzere Erholung zu erwarten, da ihr Parasymp
 
 \subsection{Verlauf des Energieverbrauchs}
 
-Der Energieverbrauch $EE$ in~\si{\kcal\per\minute} wurde mit dem Modell von Hiilloskorpi et al. berechnet, das die Netto-Herzfrequenz und die Körpermasse nutzt (Modell~3 in~\cite{hiilloskorpi}). Dabei ist $HF_\mathrm{net} = HF - HF_\mathrm{Ruhe}$ mit $HF_\mathrm{Ruhe} = \SI{78,1}{\bpm}$ und $m = \SI{62}{\kilogram}$:
+Der Energieverbrauch $EE$ in~\si{\kcal\per\minute} wurde mit dem Modell von Hiilloskorpi et al. berechnet, das die Netto-Herzfrequenz und die Körpermasse nutzt (Modell~3 in~\cite{hiilloskorpi}). Dabei ist \mbox{$HF_\mathrm{net} = HF - HF_\mathrm{Ruhe}$}
+ mit $HF_\mathrm{Ruhe} = \SI{78,1}{\bpm}$ und $m = \SI{62}{\kilogram}$:
 \begin{equation}
 EE = c_0 + c_1\,HF_\mathrm{net} + c_2\,m + c_3\,HF_\mathrm{net}\,m
 \label{eq:ee}\formel{Energieverbrauch nach Hiilloskorpi et al.}
@@ -332,7 +333,7 @@ Für Frauen gelten bei leichter Aktivität (Sitzen, Erholung) die Koeffizienten 
 Im Sitzen beträgt der Verbrauch im Mittel \SI{2,4}{\kcal\per\minute}, in den letzten \SI{30}{\second} des Tretens \SI{10,6}{\kcal\per\minute} und in der Erholung \SI{2,7}{\kcal\per\minute} (Abbildung~\ref{fig:energie}). 
 Diese relative Änderung ist sinnvoll. Beim Treten brauchen die Beinmuskeln deutlich mehr Energie, sodass der Verbrauch von \SI{2,4}{\kcal\per\minute} auf \SI{10,6}{\kcal\per\minute}, also auf etwa das \num{4,4}-Fache steigt. 
 Nach der Belastung fällt er schnell ab, bleibt aber leicht über dem Wert im Sitzen, weil sich der Körper noch erholt. 
-Da die Schätzung nur der HF folgt, reagiert sie verzögert, und der Einbruch bei \SI{212}{\second} entsteht durch falsch erkannte R-Zacken.
+Da die Schätzung nur der HF folgt, reagiert sie verzögert und der Einbruch bei \SI{212}{\second} entsteht durch falsch erkannte R-Zacken.
 
 \subsection{Gesamter Energieverbrauch}
 
